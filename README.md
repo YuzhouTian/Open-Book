@@ -2,7 +2,7 @@
 
 **21 December 2026 · Product discovery · No extension code yet**
 
-**Resume with progress tracking.** The reading experience, dictionary, onboarding and continuous personalisation are agreed. Ask one interactive question at a time, wait for the answer and explain technical choices in plain English. Next, define progress metrics and dashboard behaviour.
+**Resume with settings and MVP scope.** The reading experience, dictionary, onboarding, continuous personalisation and progress tracking are agreed. Ask one interactive question at a time, wait for the answer and explain technical choices in plain English. Next, decide which settings and features belong in the initial release.
 
 ## Why build this?
 
@@ -75,9 +75,20 @@ Illustrative sentences, not the final validated assessment:
 
 The frequency dataset, band boundaries, selection of sentences, estimate formula, conditions for the optional sample and proficiency-level defaults remain open. Test with both initial readers. Account for context clues, duplicated characters and uneven knowledge across frequency bands.
 
-## Next session — progress tracking
+## Agreed progress tracking
 
-Prioritise recognised characters and frequently checked characters. Separate confirmed knowledge from estimates. Decide how to count a single character with multiple readings without inflating the total, what time ranges and history are useful, and how to present progress without compulsory study.
+Provide a lightweight dashboard supporting passive learning.
+
+- Show two separate recognition statistics: confirmed-known character-pronunciation pairs and estimated known readings. Clearly label the estimated quantity as an estimate.
+- Count each character-pronunciation pair independently. For example, knowing 行 as háng and xíng contributes two recognised readings. Label the statistic as readings or character-pronunciation pairs to avoid confusing it with a unique-character count.
+- Show a ranked list of frequently checked character-pronunciation pairs with check counts and filters for the last 7 days, last 30 days and all time. Include deliberate checks of confirmed-known readings even though those checks do not trigger a change of state.
+- Display a simple chart of confirmed recognition over time. A chart of the proportion of text requiring Pinyin is outside the agreed initial dashboard.
+
+Proposed metric semantics (to validate): show mutually exclusive confirmed and assumed-known counts to avoid double-counting. The history chart should reflect the net count of currently confirmed readings as of each date, including reductions where a reader marks a previously confirmed reading as learning. Keep timestamped check and knowledge-state history locally, with no need to retain the source article, page URL or message text. An initial assessment establishes a baseline; slider changes affect the estimate without inflating confirmed recognition. Decide exact time bucket, timezone, chart date range and data reset/export behaviour during technical planning.
+
+## Next session — settings and MVP scope
+
+Decide which settings and modes are necessary for the first working desktop extension, which can wait, and how to access the dashboard. Preserve the agreed reading and personalisation behaviour. Review the full specification before prototyping.
 
 ## Proposed build sequence
 
