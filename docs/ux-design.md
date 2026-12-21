@@ -1,6 +1,6 @@
 # Open Book · UX specification
 
-**Status** — The reader tried Prototype 4 and approved its reading experience. The open-book icon is selected. Open Book is the working name and replaces Margin in the mockups. The design is ready for technical planning. Real website compatibility remains untested.
+**Status** — The reader tried Prototype 4 and approved its reading experience. The open-book icon is selected. Open Book is the working name and replaces Margin in the mockups. The [technical design](technical-design.md) and [development roadmap](development-roadmap.md) are approved. Real website compatibility remains untested.
 
 This document records the decisions from both design reviews. Use the latest choices below when an earlier prototype differs. The [project overview](../README.md) covers the audience, release scope and next steps.
 
@@ -71,9 +71,9 @@ The unit of recognition is **one written character paired with one pronunciation
 | Learning | Visible | Keep showing until the reader marks it known. |
 | Unassessed outside estimate | Visible | Exposure alone never confirms recognition. |
 
-Checks accumulate across sessions. Count the hovered character even though the whole word is revealed. Keep lifetime counts separate from the count used to restore hints. Proposed implementation for testing — count once per uninterrupted hover, require leaving and returning for another check, and reset the restoration counter on a manual change. Test accidental long hovers and movement between characters.
+Checks accumulate across sessions. Count the hovered character even though the whole word is revealed. Keep lifetime counts separate from the count used to restore hints. Count once per uninterrupted hover, require leaving and returning for another check, and reset the restoration counter on a manual change. Test accidental long hovers and movement between characters.
 
-The global assistance levels are **Minimal · Light · Balanced · Extra · Maximum**. They adjust estimates and preserve individual decisions. No prompts to declare mastery, flashcards or streaks. The mapping from levels to estimated coverage remains open.
+The global assistance levels are **Minimal · Light · Balanced · Extra · Maximum**. They adjust estimates and preserve individual decisions. No prompts to declare mastery, flashcards or streaks. Balanced uses the assessed range. Light and Minimal extend it by one and two bands respectively. Extra reduces it by one band and Maximum ignores estimates. Keep baseline progress totals unchanged.
 
 ## 4. Toolbar, identity and settings
 
@@ -114,7 +114,7 @@ Treat selected readings as confirmed from assessment. Give sampled but unselecte
 - Show **confirmed readings** and **additional estimated readings** separately and prominently. Keep them mutually exclusive. Expand the confirmed count to distinguish assessment selections from readings confirmed during reading.
 - Use a shaded area chart of confirmed recognition. Default to 30 days, with 7 days and all time available. Show net confirmed totals at each date, including decreases. Establish an assessment baseline. Changing assistance must never inflate the confirmed total.
 - Rank deliberate checks in a table with character, Pinyin, count and status. Include confirmed readings. Selecting a reading opens its dictionary information, recognition controls and check history. Do not add reading time, session totals, exposure counts or hint-coverage charts.
-- Support export, import and reset with confirmation. Prototype 4 used a text copy for testing. File format, validation, merge or replace policy, reset scope, chart time buckets and timezone remain technical decisions.
+- Support export, import and reset with confirmation. Prototype 4 used a text copy for testing. Use a validated, versioned JSON backup, preview before replacing the profile and offer a backup of existing data. Group progress by local calendar day. See [storage and privacy](technical-design.md#4-storage-and-privacy) for recovery and reset rules.
 - Prefer local processing. Keep only the data required for progress and preferences. Separate website preferences from learning history. Avoid retaining source articles, message text or page URLs in progress records.
 
 ## 7. Prototype record

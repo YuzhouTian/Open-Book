@@ -46,3 +46,15 @@ The reader estimates that Pinyin alone solves about 70% of difficulties. Test th
 - [ ] Verify confirmed and additional estimated totals are disjoint. Check source breakdown, 30-day default, 7-day and all-time views, net decreases, Undo and ranking including confirmed readings.
 - [ ] Search by character and Pinyin, filter each state, drill into check history and bulk edit selected readings. Verify other pronunciations remain untouched.
 - [ ] Export and restore a test profile. Test malformed input without losing data. Cancel reset, then confirm on a disposable profile. Check the export and stored learning history for unintended page content.
+
+## Technical release checks
+
+Apply these checks at the relevant [roadmap milestones](development-roadmap.md). Record browser, build, test case, observed result and any untested environments without private content.
+
+- [ ] **0.1** Compare ruby, overlay and hybrid samples. Measure horizontal wrapping and verify safe local fallback, clean copying, repeated enable and disable, and preservation of page changes.
+- [ ] **0.2** Record language dataset licences, segmentation errors, unresolved readings, coverage and accuracy on reviewed passages. Compare cold and warm rendering time. Repeat with the network disconnected on a loaded page.
+- [ ] **0.3** Confirm site exclusions, separate grants, private reading and restart persistence. A manual decision updates other tabs without unpausing them. Test the article with both readers.
+- [ ] **0.3** Reject invalid and unsupported backups without losing data. Cancel an import, interrupt a restore and verify that the original profile survives. Confirm domains are excluded by default.
+- [ ] **0.4** Transfer a Chrome backup to Firefox. Compare counts, states and history. Confirm browser permissions and consent do not transfer. Verify retention after restart on a persistent build.
+- [ ] **0.5** Test linked assessment duplicates, uncertain bands, reading corrections, chart dates, partial counters, all reset scopes and upgrade recovery on disposable profiles.
+- [ ] **1.0** Repeat the complete checklist in both browsers. Record unresolved limitations and verify that early builds send no reporting traffic. Before enabling future reporting, inspect outgoing fields, opt-outs, private-site suppression and consent behaviour.

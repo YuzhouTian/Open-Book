@@ -2,10 +2,12 @@
 
 **Heritage Chinese Reading Companion · Desktop browser extension**
 
-Open Book is the working name. The reader chose the open-book icon and approved the reading experience in Prototype 4. Product discovery, feature discovery and the first UX design pass are complete. **Next step — technical planning.** No production extension or technology stack has been selected or built.
+Open Book is the working name. The reader chose the open-book icon and approved the reading experience in Prototype 4. Product discovery, feature discovery and the first UX design pass are complete. **All five technical planning rounds are approved.** Development starts with a Chrome layout trial on Windows. No production extension has been built yet.
 
 | Start here | Contents |
 | --- | --- |
+| [Technical design](docs/technical-design.md) | Architecture, Chinese processing, personalisation, local data and privacy |
+| [Development roadmap](docs/development-roadmap.md) | Milestones, release criteria and browser rollout |
 | [UX specification](docs/ux-design.md) | Agreed interactions, design defaults, learning rules, screen layouts and prototype history |
 | [Acceptance checklist](docs/acceptance-checklist.md) | Reading session, real website tests, data checks and examples for both scripts |
 
@@ -40,14 +42,8 @@ Recognition belongs to a character and its pronunciation. Knowing 行 as **háng
 
 Later possibilities include audio, selected-sentence translation, manual phrase lookup, iPhone workflows, text in images or video and wider distribution. No mandatory flashcards, streaks or full-page English translation.
 
-## Next session · Technical planning
+## Next build · 0.1 Chrome layout trial
 
-Read the two linked documents first. Explain technical trade-offs in plain English. The owner prefers grouped design questions answered in chat. Keep approved choices unless new evidence calls for revisiting them.
+Test a small verified vocabulary on news, a changing feed, artificial conversations and a crowded portal. Compare annotation approaches and check text wrapping, selection, copying, links, editing and clean removal. Record limitations against the [four environments](docs/acceptance-checklist.md#four-environments-from-prototype-4). Prototype 4 used simulated pages. No live-site results have been recorded.
 
-1. Compare desktop browser targets, extension architecture and required permissions. Decide how to preserve page layout, selection, links and editable controls, and restore the page when disabled.
-2. Compare Chinese word segmentation, contextual pronunciation and dictionary sources. Check both scripts, regional readings, names, mixed Chinese and English, and redistribution licences.
-3. Plan local recognition storage, the starting assessment, event history, per-site preferences and safe backup and restore. Keep page text and private messages out of progress records.
-4. Propose the smallest implementation that tests the reading loop on real websites. Start with the [four environments](docs/acceptance-checklist.md#four-environments-from-prototype-4). Verify long syllables, changing feeds, narrow columns and floating labels before expanding the build.
-5. Add persistent learning, the remaining controls, setup and progress in increments. Run the article completion test with the initial readers.
-
-Prototype 4 used simulated webpages, sample vocabulary and illustrative progress. Browser behaviour, layout compatibility and learning estimates still require real-world testing. Keep this checkpoint and the linked documents current as decisions change.
+The [roadmap](docs/development-roadmap.md) puts the language trial next, then a usable Chrome reader with persistent learning, private reading and portable backups. Firefox follows immediately after the Chrome MVP. Complete onboarding, progress and recognition management follow for both browsers. Version 1.0 is a personal-use release. Public distribution requires a separate decision.
