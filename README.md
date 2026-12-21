@@ -2,7 +2,7 @@
 
 **21 December 2026 · Product discovery · No extension code yet**
 
-**Resume with onboarding.** The reading experience and dictionary decisions are agreed. Ask one interactive question at a time, wait for the answer and explain technical choices in plain English. Start by comparing selecting familiar characters with selecting unfamiliar ones in a short passage.
+**Resume with continuous personalisation and progress tracking.** The reading experience, dictionary and onboarding flow are agreed. Ask one interactive question at a time, wait for the answer and explain technical choices in plain English. Next, define intentional pronunciation checks, the threshold for restoring hints and progress metrics.
 
 ## Why build this?
 
@@ -46,12 +46,31 @@ Track each character together with its pronunciation. Resolve the reading from t
 
 Explicit choices take priority over estimates. A passing mouse movement should not count as a check. A dictionary lookup may indicate a vocabulary gap even when both characters are readable. The check threshold, time window and way to reverse an older known decision remain open.
 
-## Next session — onboarding and progress
+## Agreed onboarding experience
 
-1. **Initial assessment.** Aim for under two minutes and keep it under five. The original idea is one or two sentences where readers highlight characters they can pronounce in context. Explore a skip option and whether extra examples are useful.
-2. **Estimate starting coverage.** Try sampling different character frequency bands. A short sample can suggest a starting level but cannot establish an exact count. Decide how users preview and adjust the result.
-3. **Refine while reading.** Define an intentional check, how many checks restore Pinyin, and how to undo or reset a decision. Test incidental hovers and repeated checks of confirmed characters.
-4. **Measure progress.** Prioritise recognised characters and frequently checked characters. Separate confirmed knowledge from estimates. Decide how to count a single character with multiple readings without inflating the total.
+Aim for under two minutes and keep the assessment under five.
+
+1. Present two short Chinese sentences without Pinyin. Ask the reader to tap characters they can confidently pronounce in context. Tap again to deselect. Provide an optional additional sentence only when the initial sample leaves the estimate unclear.
+2. Use a mix of character frequency and difficulty levels to estimate starting coverage. Apply the estimate immediately so the reader can begin reading. Refine it during ordinary use.
+3. Allow readers to skip the assessment and select a rough proficiency level instead. Use this to initialise estimated coverage.
+4. Use the selected script (Simplified or Traditional) for the assessment and Pinyin for both.
+
+### Proposed estimation behaviour (to validate)
+
+Record selected character-pronunciation pairs as explicitly known. For sampled but unselected pairs, show assistance even if their frequency would otherwise place them inside the assumed-known range. Avoid inferring knowledge of other pronunciations of a selected character. Estimate unsampled knowledge using frequency bands rather than claiming an exact character count. The short sample is a starting estimate, and should be described as such.
+
+Illustrative sentences, not the final validated assessment:
+
+- 我今天和朋友一起去吃饭。
+- 随着经济的发展，人们的生活水平不断提高。
+- Optional harder sample: 政府正在采取措施缓解房地产市场面临的压力。
+
+The frequency dataset, band boundaries, selection of sentences, estimate formula, conditions for the optional sample and proficiency-level defaults remain open. Test with both initial readers. Account for context clues, duplicated characters and uneven knowledge across frequency bands.
+
+## Next session — continuous personalisation and progress
+
+1. **Refine while reading.** Define an intentional check, how many checks restore Pinyin, and how to undo or reset a decision. Test incidental hovers and repeated checks of confirmed characters.
+2. **Measure progress.** Prioritise recognised characters and frequently checked characters. Separate confirmed knowledge from estimates. Decide how to count a single character with multiple readings without inflating the total.
 
 ## Proposed build sequence
 
