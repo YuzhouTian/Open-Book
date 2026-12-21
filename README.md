@@ -2,7 +2,7 @@
 
 **21 December 2026 · Product discovery · No extension code yet**
 
-**Resume with continuous personalisation and progress tracking.** The reading experience, dictionary and onboarding flow are agreed. Ask one interactive question at a time, wait for the answer and explain technical choices in plain English. Next, define intentional pronunciation checks, the threshold for restoring hints and progress metrics.
+**Resume with progress tracking.** The reading experience, dictionary, onboarding and continuous personalisation are agreed. Ask one interactive question at a time, wait for the answer and explain technical choices in plain English. Next, define progress metrics and dashboard behaviour.
 
 ## Why build this?
 
@@ -44,7 +44,15 @@ Track each character together with its pronunciation. Resolve the reading from t
 | Learning | Visible | Keep helping until the reader marks it known. |
 | Unassessed outside the estimate | Visible | Exposure alone cannot confirm recognition. |
 
-Explicit choices take priority over estimates. A passing mouse movement should not count as a check. A dictionary lookup may indicate a vocabulary gap even when both characters are readable. The check threshold, time window and way to reverse an older known decision remain open.
+Explicit choices take priority over estimates. A passing mouse movement should not count as a check. A dictionary lookup may indicate a vocabulary gap even when both characters are readable. The following continuous personalisation rules are agreed:
+
+- Count a deliberate pronunciation check when a reader hovers over a character for at least one second. Attribute it to the hovered character and its contextual pronunciation, even though the whole word’s Pinyin is revealed.
+- After three separate deliberate checks of an assumed-known character-pronunciation pair, restore its Pinyin automatically and change it to learning. Checks accumulate regardless of when they occurred.
+- Record checks of confirmed-known pairs without automatically changing their status.
+- A reader can restore Pinyin for a confirmed-known reading through either a Mark as learning option in the dictionary or by clicking its temporarily revealed Pinyin. Keep the option to mark it known again.
+- Provide a global more/less Pinyin slider that adjusts the estimated knowledge profile while preserving individual decisions. Explicit choices take priority.
+
+Proposed implementation detail: count only once per uninterrupted hover, require leaving and returning to count again, and keep lifetime check history separate from the counter used for automatic changes. Reset the latter when changing an individual knowledge state so previous checks do not immediately reverse a fresh choice. Test accidental long hovers, movement within a word, and slider changes. The exact slider scale and counter semantics remain to be validated.
 
 ## Agreed onboarding experience
 
@@ -67,10 +75,9 @@ Illustrative sentences, not the final validated assessment:
 
 The frequency dataset, band boundaries, selection of sentences, estimate formula, conditions for the optional sample and proficiency-level defaults remain open. Test with both initial readers. Account for context clues, duplicated characters and uneven knowledge across frequency bands.
 
-## Next session — continuous personalisation and progress
+## Next session — progress tracking
 
-1. **Refine while reading.** Define an intentional check, how many checks restore Pinyin, and how to undo or reset a decision. Test incidental hovers and repeated checks of confirmed characters.
-2. **Measure progress.** Prioritise recognised characters and frequently checked characters. Separate confirmed knowledge from estimates. Decide how to count a single character with multiple readings without inflating the total.
+Prioritise recognised characters and frequently checked characters. Separate confirmed knowledge from estimates. Decide how to count a single character with multiple readings without inflating the total, what time ranges and history are useful, and how to present progress without compulsory study.
 
 ## Proposed build sequence
 
