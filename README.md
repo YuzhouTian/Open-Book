@@ -1,8 +1,8 @@
 # Heritage Chinese Reading Companion
 
-**21 December 2026 · Product discovery · No extension code yet**
+**21 December 2026 · Feature discovery complete · No extension code yet**
 
-**Resume with settings and MVP scope.** The reading experience, dictionary, onboarding, continuous personalisation and progress tracking are agreed. Ask one interactive question at a time, wait for the answer and explain technical choices in plain English. Next, decide which settings and features belong in the initial release.
+**Resume with UX and interface prototyping.** All six feature modules have agreed requirements. Ask one interactive question at a time, wait for the answer and explain technical choices in plain English. Use the proposed MVP scope below as the starting point. The implementation technology and detailed layout are still open.
 
 ## Why build this?
 
@@ -24,7 +24,7 @@ Start with desktop news and web content. Messages, Douyin and Xiaohongshu motiva
 | Open an entry | Show the word, Pinyin, English translation and short definition. Expand to see individual character meanings. |
 | Click visible Pinyin or use the dictionary | Mark the character and pronunciation as known. Hide the hint for matching occurrences and remember the decision. Allow undo. |
 | Read either script | Support Simplified and Traditional text with Pinyin for both. Zhuyin is outside current scope. |
-| Activate the extension | Support manual, automatic and remembered per-site activation. Per-site is the proposed default. |
+| Activate the extension | Support manual, automatic and remembered per-site activation. Per-site is the agreed default. |
 
 ### Examples to test
 
@@ -86,9 +86,34 @@ Provide a lightweight dashboard supporting passive learning.
 
 Proposed metric semantics (to validate): show mutually exclusive confirmed and assumed-known counts to avoid double-counting. The history chart should reflect the net count of currently confirmed readings as of each date, including reductions where a reader marks a previously confirmed reading as learning. Keep timestamped check and knowledge-state history locally, with no need to retain the source article, page URL or message text. An initial assessment establishes a baseline; slider changes affect the estimate without inflating confirmed recognition. Decide exact time bucket, timezone, chart date range and data reset/export behaviour during technical planning.
 
-## Next session — settings and MVP scope
+## Agreed settings and navigation
 
-Decide which settings and modes are necessary for the first working desktop extension, which can wait, and how to access the dashboard. Preserve the agreed reading and personalisation behaviour. Review the full specification before prototyping.
+- Provide four reading modes in the toolbar menu: Adaptive (default), Full Pinyin, Hover only, and Off.
+- Support Pinyin size, colour, opacity and position (above or below characters) in the first version. Start with Pinyin above the text. Precise default styling and layout to validate in the prototype.
+- Support automatic, manual and remembered website-specific activation. Website-specific activation is the default for new users.
+- Use a small toolbar popup for quick controls, with a link to a full extension page for the progress dashboard, detailed settings and knowledge adjustments.
+- Retain the global more/less Pinyin slider and preserve individual recognition choices when it is adjusted.
+
+Proposed interaction details (validate in the prototype): distinguish activation from display mode; use the popup for current site state, mode and a shortcut to the full page; keep typography and profile controls in settings. In Full and Hover-only modes, temporary display choices should not overwrite stored knowledge. Off should restore the page and stop extension lookup tracking for that page. Decide whether deliberate checks in Full mode should be counted separately, since Pinyin is already visible.
+
+## Proposed MVP scope and milestone gates
+
+The first target is a personal-use desktop browser extension that lets a heritage Mandarin speaker finish an article without opening a separate translator. All six agreed feature modules are in scope for the first complete personal-use release. Develop in increments so the reading loop can be tested early.
+
+| Priority | Capability | Acceptance check |
+| --- | --- | --- |
+| Core prototype | Contextual Pinyin, character-level selective annotations, full-word hover, dictionary with expandable character meanings | Read a representative sample without leaving the page; check partial words and polyphonic characters. |
+| Core prototype | Simplified and Traditional text, appearance controls, four reading modes | Both scripts work; typography stays legible and mode changes preserve personal knowledge. |
+| Personalisation | Persistent character-pronunciation states, mark/undo, three deliberate checks, global slider | Reload and confirm state survives; assumed-known and confirmed-known behaviour remains distinct. |
+| Extension integration | Toolbar popup, automatic/manual/per-site activation and full extension page | Activate a supported site and preserve links and text selection; disable and restore original page. |
+| Complete first version | Short assessment, optional extra sentence, skip with proficiency level | A new user completes onboarding in under five minutes, ideally two, and can immediately read. |
+| Complete first version | Confirmed and estimated readings, frequent checks with filters, recognition history chart | Dashboard reflects recorded decisions without retaining page text. |
+
+Later: audio, selected-sentence translation, iPhone workflows, screenshot or image/video text recognition, public distribution and richer learning tools. No mandatory flashcards, streaks or full-page English translation.
+
+## Next session — UX and interface design
+
+Start with a prototype of a sample Chinese article, selective Pinyin, hover/dictionary interactions and the toolbar popup. Then explore onboarding and dashboard/settings pages. Review actual typography, hover behaviour and layout before choosing the technical stack. Keep the prototype distinct from a production browser integration.
 
 ## Proposed build sequence
 
@@ -103,6 +128,6 @@ Decide which settings and modes are necessary for the first working desktop exte
 - How reliably can we identify word boundaries, names and context-dependent pronunciations? Try mixed Chinese, English and numbers. Check dictionary quality, regional readings and redistribution licences.
 - Can long syllables fit above characters without moving text on hover? Preserve selection, copying, dark mode, editable fields and website controls.
 - Prefer local processing and minimal stored data. Avoid retaining private messages or page text for progress tracking. Decide on export, reset and browser permissions.
-- Full Pinyin, hover-only display, adjustable typography and additional statistics are ideas to test. The technology stack is open. Git, GitHub CLI, Node.js and npm were detected on Windows. VS Code is optional.
+- The agreed reading modes and appearance settings need prototype testing. Additional statistics are optional. The technology stack is open. Git, GitHub CLI, Node.js and npm were detected on Windows. VS Code is optional.
 
 Keep this checkpoint current as decisions change. Split out detailed specifications as the project grows.
