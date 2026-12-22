@@ -1,10 +1,20 @@
-# Open Book 0.4.1 · Chrome reading trial
+# Open Book 0.4.2 · Chrome reading trial
 
 The [original project brief](PLANNING.md), [technical design](docs/technical-design.md), [roadmap](docs/development-roadmap.md), [UX specification](docs/ux-design.md) and [acceptance checklist](docs/acceptance-checklist.md) preserve the planning history. This README describes the current Chrome build.
 
 For a fresh checkout, follow [Development](#development) to build the extension before loading it in Chrome.
 
 Use the **dist** folder in this Desktop project. If you already loaded it, open `chrome://extensions`, reload Open Book, then refresh the page you want to read. For a new profile, enable Developer mode and use Load unpacked → dist. Keep the folder in place. Use a separate Chrome profile for each reader.
+
+## New in 0.4.2 · Progress
+
+Open **Progress** beside **Backup & restore** in the popup. The dashboard works offline with existing profiles and backups. It uses the same permissions and local history as 0.4.1.
+
+- Expand **How you confirmed them** to separate assessment results from readings marked Known, including practice choices. Manual choices take priority. Additional estimates exclude both groups.
+- Point at the chart or focus it and use the arrow keys to inspect daily confirmed totals. Switch from 30 days to 7 days or all time. Each day shows the net result of assessment, manual choices and Undo. Today shows the latest saved total. Changing assistance only affects active estimates.
+- Under **Frequently checked**, select a character to see the dictionary entry for that pronunciation and its checks by day. The ranking uses lifetime checks, independent of the chart range. Choose **Known** or **Learning** to update your hints. **Undo** reverses the latest deliberate change across tabs.
+
+To try it, hover over a character for a second in Adaptive on a non-private site. Open Progress, select that reading, change its status and undo it. The check count should stay the same throughout. Return to the dashboard after reading in another tab to refresh the totals.
 
 ## Initial assessment
 

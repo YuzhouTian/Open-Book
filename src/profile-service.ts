@@ -1,6 +1,6 @@
 import {status,change,originFor,standard,today,totals,validate,validateSite,type Action,type Rule,type Snapshot} from './learning'
 import {transact} from './storage'
-type Message=Action|{type:'profile'}|{type:'site',rule:Rule}|{type:'backup',includeSites:boolean}|{type:'restore',data:Snapshot,revision:number}
+type Message=Action|{type:'progress'}|{type:'profile'}|{type:'site',rule:Rule}|{type:'backup',includeSites:boolean}|{type:'restore',data:Snapshot,revision:number}
 type Request=Message&{site?:string,incognito?:boolean}
 async function notify(){
   const tabs=await chrome.tabs.query({})
@@ -15,6 +15,7 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
     const rule=m.sites[site]??standard
     return {value:{level,records,script,assistance:m.profile.assistance??'Balanced',rule,revision:m.revision,undo:m.undo?.key,counts:totals(m.profile)}}
   })
+  if(req.type==='progress')return transact(m=>({value:{profile:m.profile,revision:m.revision,undo:m.undo?.key}}))
   if(req.type==='backup')return transact(m=>({value:{date:today(),version:1,profile:m.profile,...(req.includeSites?{sites:m.sites}:{})}}))
   if(req.type==='site')validateSite(site,req.rule)
   if(req.type==='restore')validate(req.data)
@@ -29,6 +30,7 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
       if(req.data.sites)m.sites=req.data.sites
       delete m.undo
     }else{
+      if((req.type==='mark'||req.type==='undo')&&'revision' in req&&req.revision!==m.revision)throw Error('Progress changed. Review the updated readings and try again.')
       changed=change(m,req,!!(m.sites[site]?.private||sender.tab?.incognito||req.incognito))
     }
     return {write:changed,value:changed&&req.type==='toggle'?status(m.profile,req.key):changed}
@@ -37,7 +39,7 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
   return write
 }
 chrome.runtime.onMessage.addListener((req:Request,sender,respond)=>{
-  if(!['profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
+  if(!['progress','profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
   processRequest(req,sender).then(value=>respond({value})).catch(e=>respond({error:e.message||'Could not update Open Book'}))
   return true
 })

@@ -60,6 +60,9 @@ async function hover(p,ms){
  await p.waitForTimeout(ms)
 }
 async function leave(p){await p.mouse.move(5,5);await p.waitForTimeout(160)}
+const {progressTest}=await import('./progress.mjs')
+const progress=await launch(path.join(tmp,'progress'))
+try{await progressTest(progress)}finally{await progress.ctx.close()}
 const {practiceTest}=await import('./practice.mjs')
 const practice=await launch(path.join(tmp,'practice'))
 try{await practiceTest(practice)}finally{await practice.ctx.close()}
