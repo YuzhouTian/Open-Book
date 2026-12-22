@@ -10,7 +10,9 @@ export function policy(data:Record<string,unknown>):Policy{
 export function scope(site:string){
   const host=new URL(site).hostname
   const domain=getDomain(host,{allowPrivateDomains:true})
-  return {key:'https://'+(domain??host),pattern:'*://'+(domain?'*.':'')+(domain??host)+'/*'}
+  // Chrome checks each requested scheme against optional_host_permissions.
+  const match=(domain?'*.':'')+(domain??host)+'/*'
+  return {key:'https://'+(domain??host),origins:['http://'+match,'https://'+match]}
 }
 // Exact rules from earlier builds retain precedence until edited.
 export function ruleFor(sites:Sites,site:string):Rule{

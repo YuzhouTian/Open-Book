@@ -41,12 +41,12 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
   if(req.type==='profile')return transact(m=>{
     const {level,records,script}=m.profile
     const rule=ruleFor(m.sites,site)
-    return {value:{reminders:!!m.reminder,remind:reminderDue(m),level,records,script,appearance:m.profile.appearance,assistance:m.profile.assistance??'Balanced',rule,revision:m.revision,undo:undoLabel(m),counts:totals(m.profile)}}
+    return {value:{calibration:m.profile.calibration,reminders:!!m.reminder,remind:reminderDue(m),level,records,script,appearance:m.profile.appearance,assistance:m.profile.assistance??'Balanced',rule,revision:m.revision,undo:undoLabel(m),counts:totals(m.profile)}}
   })
   if(req.type==='corrections')return transact(m=>({value:{corrections:m.profile.corrections,revision:m.revision}}))
   if(req.type==='progress')return transact(m=>({value:{profile:m.profile,revision:m.revision,undo:undoLabel(m)}}))
   if(req.type==='backup'||req.type==='export')return transact(m=>{
-    const data:Snapshot={date:today(),version:1,profile:m.profile,...(req.includeSites?{sites:m.sites}:{})}
+    const data:Snapshot={date:today(),version:m.profile.calibration?2:1,profile:m.profile,...(req.includeSites?{sites:m.sites}:{})}
     return {value:req.type==='backup'?data:{data,revision:m.revision}}
   })
   if(req.type==='site')validateSite(site,req.rule)
@@ -77,7 +77,7 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
   return write
 }
 chrome.runtime.onMessage.addListener((req:Request,sender,respond)=>{
-  if(!['reset','reminder','export','appearance','corrections','correct','bulk','progress','profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
+  if(!['reset','reminder','export','appearance','corrections','correct','bulk','progress','profile','site','check','lookupCount','mark','toggle','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
   processRequest(req,sender).then(value=>respond({value})).catch(e=>respond({error:e.message||'Could not update Open Book'}))
   return true
 })

@@ -50,5 +50,13 @@ export async function hintRegression({open,mode,send,profile}){
  x=first.x+first.width/2
  y=first.y-8
  assert.ok(await ink(0),'First line retains its hint under an adjacent block')
+ // A different, similarly ranked reading should follow the mark without a reload.
+ await p.locator('p').evaluate(el=>el.textContent='我')
+ await p.waitForTimeout(300)
+ assert.ok(await ink(0),'Learning 一 brings back the hint for 我')
+ assert.equal((await profile()).records['我 wǒ'],undefined)
+ await send('undo')
+ await p.waitForTimeout(300)
+ assert.equal(await ink(0),false,'Undo restores the estimate for 我')
  console.log('Adaptive reveal, click target and immediate Learning repaint passed')
 }

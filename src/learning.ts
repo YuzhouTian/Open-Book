@@ -1,12 +1,15 @@
 import {defaults,sameAppearance,validAppearance,type Appearance} from './appearance.ts'
 export const modes=['Adaptive','Full Pinyin','Hover only','Off'] as const
 export type Mode=typeof modes[number]
-import {assess,assistanceLevels,combined,coverage,estimates,levels,type Assistance,type Level,type Script} from './vocabulary.ts'
+import {evaluate,scoresFor,rotation,bankVersion,type Assessment,type Rotation} from './calibration.ts'
+import {bank} from './bank.ts'
+export type {Assessment}
+import {assistanceLevels,coverage,frequencyRanks,levels,limits,type Assistance,type Level,type Script} from './vocabulary.ts'
 export type State='known'|'learning'|'restored'
 export type RecordItem={state?:State,assessment?:boolean,checks:number,partial:number}
 export type Daily={checks:Record<string,number>,net:number,lookups:number}
 export type Corrections=Record<string,(string|null)[]>
-export type Profile={baseline?:{date:string,checks:Record<string,number>},appearance?:Appearance,level:Level,assistance?:Assistance,script?:Script,records:Record<string,RecordItem>,history:Record<string,Daily>,corrections?:Corrections}
+export type Profile={calibration?:Rotation,baseline?:{date:string,checks:Record<string,number>},appearance?:Appearance,level:Level,assistance?:Assistance,script?:Script,records:Record<string,RecordItem>,history:Record<string,Daily>,corrections?:Corrections}
 export function validExpression(word:string){return typeof word==='string'&&/^\p{Script=Han}{1,16}$/u.test(word)}
 function validCorrection(word:string,choices:Corrections[string]){
   const chars=Array.from(word)
@@ -15,7 +18,7 @@ function validCorrection(word:string,choices:Corrections[string]){
 }
 export type Rule={activation:'manual'|Mode,private:boolean,lastMode?:Exclude<Mode,'Off'>}
 export type Sites=Record<string,Rule>
-export type Snapshot={version:1,date:string,profile:Profile,sites?:Sites}
+export type Snapshot={version:1|2,date:string,profile:Profile,sites?:Sites}
 type Previous={key:string,state?:State,partial:number}
 export type Model={revision:number,reminder?:{date:string,exported:number},pendingCleanup?:boolean,profile:Profile,sites:Sites,undo?:Previous&{others?:Previous[]}}
 export function undoLabel(m:Model){
@@ -31,33 +34,67 @@ export function validKey(k:string){return /^\p{Script=Han} [a-züāáǎàēéě�
 export function hidesHint(state:ReturnType<typeof status>|undefined,certain:boolean){
   return state==='known'||(certain&&state==='estimated')
 }
-export function status(p:Pick<Profile,'level'|'records'|'script'|'assistance'>,key:string){
+type ReaderProfile=Pick<Profile,'level'|'records'|'script'|'assistance'|'calibration'>
+function explicit(p:ReaderProfile,key:string){
   const record=p.records[key]
   if(record?.state)return record.state
   if(record?.assessment!==undefined)return record.assessment?'known':'learning'
-  const list=p.script?estimates[p.script]:combined
-  return (list.get(key)??Infinity)<=coverage(p.level,p.assistance)?'estimated':'unassessed'
 }
-// Cache band sizes once. A profile update only needs to subtract exceptions.
-const sizes=new Map([combined,...Object.values(estimates)].map(list=>[
-  list,levels.map((_,i)=>[...list.values()].filter(band=>band<=i).length)
-]))
+// Compile once per profile snapshot, never per character during article layout.
+export function predictor(p:ReaderProfile){
+  const ranks=frequencyRanks(p.script)
+  const band=coverage(p.level,p.assistance),limit=limits[band]
+  const scores=p.calibration&&p.script?scoresFor(p,p.script):[]
+  const cutoffs=limits.map((end,i)=>{
+    if(!i)return 0
+    const score=scores[i-1]
+    let margin=i===band ? .15 : 0
+    if(score?.total>=5){
+      const ratio=score.count/score.total
+      margin=ratio<.8 ? .30 : 1.05-ratio
+    }
+    return end-Math.round((end-limits[i-1])*margin)
+  })
+  // Each distinct mark votes in a neighbourhood. Range updates keep large
+  // libraries linear. Assessment answers already inform the starting level.
+  let votes:Int32Array|undefined
+  if(limit)for(const [key,record] of Object.entries(p.records)){
+    const rank=ranks.get(key)
+    if(!rank||!record.state||record.state==='restored')continue
+    const radius=Math.min(90,10+Math.round(rank*.075))
+    const weight=record.state==='learning'?-2:1
+    votes??=new Int32Array(limits.at(-1)!+2)
+    votes[Math.max(1,rank-radius)]+=weight
+    votes[Math.min(votes.length-1,rank+radius+1)]-=weight
+  }
+  if(votes)for(let i=1;i<votes.length;i++)votes[i]+=votes[i-1]
+  return (key:string)=>{
+    const saved=explicit(p,key)
+    if(saved)return saved
+    const rank=ranks.get(key)
+    if(!limit||!rank)return 'unassessed'
+    // Keep the harder end visible by default. Require corroboration beyond it.
+    const threshold=rank>limit?3:rank<=cutoffs[limits.findIndex(end=>rank<=end)]?0:1
+    return (votes?.[rank]??0)>=threshold?'estimated':'unassessed'
+  }
+}
+export function status(p:ReaderProfile,key:string){
+  return explicit(p,key)??predictor(p)(key)
+}
 export function totals(p:Profile){
-  const list=p.script?estimates[p.script]:combined
-  const baseline=coverage(p.level),current=coverage(p.level,p.assistance)
-  const counts=sizes.get(list)!
-  let estimated=counts[baseline],active=counts[current],known=0,checks=0
+  const baseline=limits[coverage(p.level)],predict=predictor(p)
+  let estimated=0,active=0,known=0,checks=0
+  for(const [key,rank] of frequencyRanks(p.script)){
+    if(rank<=baseline&&!explicit(p,key))estimated++
+    if(predict(key)==='estimated')active++
+  }
   for(const [key,r] of Object.entries(p.records)){
     checks+=r.checks
     if(!r.state&&r.assessment===undefined)continue
     if(r.state==='known'||(!r.state&&r.assessment))known++
-    const band=list.get(key)??Infinity
-    if(band<=baseline)estimated--
-    if(band<=current)active--
   }
   return {known,estimated,active,checks}
 }
-export type Assessment={type:'assess',script:Script,extra:number,selected:string[]}
 export type Mark={type:'mark',key:string,state:'known'|'learning'}
 export type Calibration={type:'calibrate',revision:number,script:Script,level:Level,assessment?:Assessment,assistance:Assistance,marks:Mark[]}
 export type Bulk={type:'bulk',keys:string[],state:Mark['state'],revision:number}
@@ -132,10 +169,13 @@ export function change(m:Model,a:Action,privateReading:boolean){
     return true
   }
   if(a.type==='assess'){
-    const result=assess(a.script,a.extra,a.selected)
+    const result=evaluate(p,a)
     const before=totals(p).known
     p.script=a.script
     p.level=result.level
+    const history=rotation(p)
+    const ids=a.session?.ids??['intro1','intro2',...(a.extra?['extra'+a.extra]:[])]
+    p.calibration={...history,[a.script]:[...history[a.script],ids].slice(-3)}
     for(const key of result.sample){
       const record=p.records[key]??={checks:0,partial:0}
       record.assessment=result.known.has(key)
@@ -169,7 +209,7 @@ export function change(m:Model,a:Action,privateReading:boolean){
     if(status(p,k)==='estimated'&&++r.partial===3){r.state='restored';r.partial=0}
     return true
   }
-  const previous=status(p,k)
+  const previous=a.type==='toggle'?status(p,k):explicit(p,k)
   if(a.type==='toggle')a={type:'mark',key:k,state:previous==='known'||previous==='estimated'?'learning':'known'}
   if(a.type==='mark'){
     if(!['known','learning'].includes(a.state))throw Error('Invalid reading state')
@@ -181,7 +221,7 @@ export function change(m:Model,a:Action,privateReading:boolean){
     r.state=m.undo.state
     delete m.undo
   }else return false
-  day().net+=Number(status(p,k)==='known')-Number(previous==='known')
+  day().net+=Number(explicit(p,k)==='known')-Number(previous==='known')
   if(!r.state&&!r.checks&&r.assessment===undefined)delete p.records[k]
   return true
 }
@@ -205,10 +245,27 @@ export function validateSite(site:string,rule:Rule){
 export function validate(data:unknown):Snapshot{
   const file=data as Snapshot
   fields(file,['version','date','profile','sites'])
-  requireValue(file.version===1);validDate(file.date)
+  requireValue(file.version===1||file.version===2);validDate(file.date)
   const p=file.profile
   requireValue(p&&(!Object.hasOwn(p,'script')||p.script==='Simplified'||p.script==='Traditional'))
-  fields(p,['baseline','level','records','history','script','assistance','corrections','appearance']);requireValue(levels.includes(p.level))
+  fields(p,['calibration','baseline','level','records','history','script','assistance','corrections','appearance']);requireValue(levels.includes(p.level))
+  if(file.version===1)requireValue(!Object.hasOwn(p,'calibration'))
+  else{
+    const c=p.calibration
+    fields(c,['version','Simplified','Traditional'])
+    requireValue(c&&Number.isSafeInteger(c.version)&&c.version>=1&&c.version<=bankVersion)
+    for(const sets of [c.Simplified,c.Traditional]){
+      requireValue(Array.isArray(sets)&&sets.length<=3)
+      for(const ids of sets){
+        requireValue(Array.isArray(ids)&&[2,3,4,5,6].includes(ids.length)&&new Set(ids).size===ids.length)
+        requireValue(ids.every(id=>typeof id==='string'&&/^[a-z]+\d{1,4}$/.test(id)))
+        if(c.version===bankVersion){
+          if(ids[0]==='intro1')requireValue(ids[1]==='intro2'&&(ids.length===2||ids.length===3&&/^extra[1-5]$/.test(ids[2])))
+          else requireValue(ids.length!==3&&ids.every(id=>bank.some(row=>row[0]===id)))
+        }
+      }
+    }
+  }
   requireValue(p.appearance===undefined||validAppearance(p.appearance))
   if(p.corrections!==undefined){
     mapRecord(p.corrections)

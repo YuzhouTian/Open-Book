@@ -94,6 +94,8 @@ The full extension page uses a sidebar.
 
 ## 5. First use and reassessment
 
+The [v0.4.9 calibration flow](continuous-calibration.md#reader-experience) extends this first-use flow. Returning readers can refine their level with a fresh quick or full check, compare hints before saving, or reset assessment evidence separately.
+
 Open a dedicated browser tab on installation. Aim for setup under two minutes and assessment under five. Leave typography and activation at their defaults initially.
 
 1. **Welcome.** Select Simplified or Traditional.

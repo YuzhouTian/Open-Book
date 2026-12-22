@@ -7,10 +7,10 @@ saveRule(sites,news,saved)
 assert.equal(policy({}),'Remember by site')
 assert.equal(policy({enabled:true}),'Automatic')
 assert.equal(policy({enabled:false}),'Manual')
-assert.equal(scope(news).pattern,'*://*.city.example/*')
+assert.deepEqual(scope('https://www.bbc.com').origins,['http://*.bbc.com/*','https://*.bbc.com/*'])
 assert.equal(scope('https://a.city.co.uk').key,'https://city.co.uk')
 assert.notEqual(scope('https://a.github.io').key,scope('https://b.github.io').key)
-assert.equal(scope('http://127.0.0.1').pattern,'*://127.0.0.1/*')
+assert.deepEqual(scope('http://127.0.0.1').origins,['http://127.0.0.1/*','https://127.0.0.1/*'])
 assert.deepEqual(ruleFor(sites,local),saved)
 assert.equal(ruleFor(sites,'https://feed.circle.example').private,false)
 assert.equal(startup('Manual',saved),'Off')
@@ -47,6 +47,19 @@ export async function activationTest({ctx,ui,send,base}){
     return page
   }
   const layer=p=>p.locator('open-book-layer')
+  // Only the exact HTTP host is pre-granted, so the site switch must request access.
+  await ctx.route('http://second.test/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<p>中国</p>'}))
+  const partial=await visit('http://second.test/')
+  await ui.reload()
+  await ui.evaluate(()=>{chrome.permissions.request=async ({origins})=>{
+    window.requested=origins
+    return false
+  }})
+  await ui.getByRole('switch').click()
+  await ui.getByText(/Site access declined/).waitFor()
+  assert.deepEqual(await ui.evaluate(()=>window.requested),['http://*.second.test/*','https://*.second.test/*'])
+  assert.equal((await send('profile',{site:'http://second.test'})).rule.activation,'manual')
+  assert.equal(await layer(partial).count(),0)
   const first=await visit(news)
   assert.equal(await layer(first).count(),0)
   await ui.reload()

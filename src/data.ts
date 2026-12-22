@@ -1,12 +1,24 @@
-import {initial,today,type Model} from './learning.ts'
+import {initial,today,totals,type Model} from './learning.ts'
 
-export const scopes=['history','learning','everything'] as const
+export const scopes=['history','assessment','learning','everything'] as const
 export type Scope=typeof scopes[number]
 
 export function reset(m:Model,scope:Scope,revision:number){
   if(!scopes.includes(scope)||m.revision!==revision)throw Error('Progress changed. Review the reset again.')
   const p=m.profile
   delete m.undo
+  if(scope==='assessment'){
+    const before=totals(p).known
+    delete p.calibration
+    p.level='Starter'
+    for(const [key,r] of Object.entries(p.records)){
+      delete r.assessment
+      if(!r.state&&!r.checks)delete p.records[key]
+    }
+    const day=p.history[today()]??={checks:{},net:0,lookups:0}
+    day.net+=totals(p).known-before
+    return
+  }
   if(scope==='history'){
     const checks:Record<string,number>={}
     for(const [key,r] of Object.entries(p.records))if(r.checks)checks[key]=r.checks

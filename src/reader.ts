@@ -3,7 +3,7 @@ import {annotations} from './annotations'
 import type {HintToken as Token} from './lexicon'
 import {showCard} from './dictionary'
 import type {Mode} from './browser'
-import {status,validKey,hidesHint} from './learning'
+import {predictor,validKey,hidesHint} from './learning'
 import {request,type View} from './client'
 
 const skip='script,style,noscript,textarea,input,select,button,svg,math,ruby,rt,rp,[contenteditable],[role=textbox],[hidden],[aria-hidden=true],[lang|=ja i]'
@@ -45,13 +45,20 @@ function start(mode:Mode){
   }
   async function mark(key:string,state:'known'|'learning'|'toggle'){
     clearTimeout(checkTimer)
+    const before=predict
     try{
       if(state==='toggle')state=await request<'known'|'learning'>('toggle',{key})
       else if(!await request('mark',{key,state}))throw Error()
       if(!state)throw Error()
-      const help=mode==='Full Pinyin'?'Full Pinyin keeps hints on':mode==='Hover only'?'Hover only stays on':'Saved for Adaptive'
-      announce(key+' · '+(state==='known'?'Known':'Learning')+' · '+help)
       await refresh()
+      const changed=new Set<string>()
+      if(mode==='Adaptive'&&before&&predict)for(const hit of hits){
+        if(hit.key!==key&&hit.layer&&hit.label&&hit.certain&&
+          hidesHint(before(hit.key),true)!==hidesHint(predict(hit.key),true))changed.add(hit.key)
+      }
+      const help=mode==='Full Pinyin'?'Full Pinyin keeps hints on':mode==='Hover only'?'Hover only stays on':
+        changed.size?changed.size+' similar '+(changed.size===1?'reading':'readings')+' adjusted':'Saved for Adaptive'
+      announce(key+' · '+(state==='known'?'Known':'Learning')+' · '+help)
     }catch{announce('Could not save. Refresh this tab and try again.')}
   }
   const style=document.createElement('style')
@@ -67,6 +74,7 @@ function start(mode:Mode){
   const resolve=annotations(schedule,abort.signal)
   let timer=0,tracked:Token|undefined,expanded=false
   let view:View|undefined
+  let predict:ReturnType<typeof predictor>|undefined
   let checked:Hit|undefined,checkTimer=0
   function cancelCheck(){clearTimeout(checkTimer);checked=undefined}
   function monitor(hit?:Hit){
@@ -94,6 +102,7 @@ function start(mode:Mode){
         setSpacing()
       }
       view=value
+      predict=predictor(value)
       if(value.rule.private)cancelCheck()
       if(appearanceChanged||mode!=='Full Pinyin'||hover)schedule()
     }catch{if(!abort.signal.aborted)window.openBookTrial?.('Off')}
@@ -321,7 +330,7 @@ function start(mode:Mode){
             clear=!!centre&&(centre.contains(el)||el.contains(centre))
           }
         }
-        const state=view?status(view,key):'unassessed'
+        const state=predict?.(key)
         const hidden=mode==='Adaptive'&&hidesHint(state,certain)
         const visibleLayer=clear?layer:undefined
         if(onScreen||visibleLayer)hits.push({node:t,offset:i,key,personal:annotation.personal,certain,x,y,w,h,token,label,hidden,layer:visibleLayer,color:hintColor(appearance,s.color)})
@@ -377,10 +386,10 @@ function start(mode:Mode){
     if(hover&&expanded){
       const t=hover.token
       showCard(card,t.word,t.labels.join(' ').trim()||t.entries[0].reading,t.entries,t.kind==='character')
-      if(view&&validKey(hover.key)){
+      if(predict&&validKey(hover.key)){
         const info=document.createElement('div')
         info.style.cssText='margin-top:8px;border-top:1px solid #ffffff42;padding-top:6px;font:13px/1.5 system-ui'
-        const state=status(view,hover.key)
+        const state=predict(hover.key)
         const reason=state==='estimated'&&!hover.certain?'ambiguous':state
         const key=hover.key
         info.textContent=key+' · '+reason+(hover.personal?' · Personal':'')

@@ -2,7 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {request,type View} from './client'
 import {defaults,drawHints,hintColor,sameAppearance,sizes,type Appearance,type Label} from './appearance'
 import {passages,practiceText} from './practice'
-import {hidesHint,status} from './learning'
+import {hidesHint,predictor} from './learning'
 import {assistanceLevels,type Assistance} from './vocabulary'
 import type {HintToken} from './lexicon'
 
@@ -14,6 +14,7 @@ function Preview({rows,value,view}:{rows:Rows,value:Appearance,view:View}){
   const text=useRef<HTMLDivElement>(null)
   useLayoutEffect(()=>{
     const target=canvas.current!,sample=text.current!
+    const predict=predictor(view)
     function draw(){
       const rect=sample.getBoundingClientRect()
       const d=devicePixelRatio
@@ -29,7 +30,7 @@ function Preview({rows,value,view}:{rows:Rows,value:Appearance,view:View}){
         range.selectNodeContents(sample.children[i])
         const r=range.getBoundingClientRect()
         labels.push({x:r.x-rect.x,y:r.y-rect.y,w:r.width,h:r.height,color,label:item.label,
-          hidden:adaptive&&hidesHint(status(view,item.key),item.certain)})
+          hidden:adaptive&&hidesHint(predict(item.key),item.certain)})
       })
       drawHints(ctx,labels,value,rect.width)
     }

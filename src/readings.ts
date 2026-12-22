@@ -1,4 +1,4 @@
-import {status,type Profile} from './learning.ts'
+import {predictor,type Profile} from './learning.ts'
 import {combined} from './vocabulary.ts'
 import {tone} from './lexicon.ts'
 
@@ -7,10 +7,11 @@ export type Filter=typeof filters[number]
 
 export function readings(profile:Profile,checkedOnly=false){
   const keys=new Set(Object.keys(profile.records))
-  if(!checkedOnly)for(const key of combined.keys())if(status(profile,key)==='estimated')keys.add(key)
+  const predict=predictor(profile)
+  if(!checkedOnly)for(const key of combined.keys())if(predict(key)==='estimated')keys.add(key)
   return [...keys].filter(key=>!checkedOnly||profile.records[key].checks>0).map(key=>{
     const [ch,py]=key.split(' ')
-    return {key,ch,py,state:status(profile,key),checks:profile.records[key]?.checks??0}
+    return {key,ch,py,state:predict(key),checks:profile.records[key]?.checks??0}
   }).sort((a,b)=>b.checks-a.checks||a.py.localeCompare(b.py,'en')||a.ch.localeCompare(b.ch,'zh'))
 }
 

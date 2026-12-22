@@ -73,6 +73,8 @@ Evaluate [CC-CEDICT](https://cc-cedict.org/editor/editor.php?handler=Download) f
 
 ### Estimation and reassessment
 
+For v0.4.9, follow the [continuous calibration specification](continuous-calibration.md). It supersedes the growth and retake rules below for that milestone. Saved assessments determine the baseline across samples. Deliberate reading marks can adjust nearby active estimates without moving that baseline.
+
 1. **Initial estimate.** Start conservatively. Use separate frequency and difficulty lists for each script, ranked by character and contextual reading. In Balanced, infer only common, dominant readings in well-supported bands. Never infer an alternate reading from a selection. Treat untested distinct forms in the other script as unassessed. Identical pairs share state.
 2. **Assistance.** Vary the range of inferred knowledge around the assessment baseline. Minimal extends by two supported bands, Light by one, Balanced uses the baseline, Extra removes one, Maximum turns estimates off. Clamp at the available limits. Never hide explicit learning choices or restore hints for confirmed readings through this control. Keep baseline estimates separate from active display coverage.
 3. **Growth.** Do not expand the inferred range from reading behaviour alone. Confirm individual readings immediately on explicit action. Recalculate broader estimates on assessment or a deliberate starting-level change. No time decay.

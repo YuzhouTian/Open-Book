@@ -39,7 +39,7 @@ function Popup(){
     const p=await activePage()
     setPage(p)
     setSetting(policy(await chrome.storage.local.get(['activation','enabled'])))
-    setGranted(!!p.site&&await chrome.permissions.contains({origins:[scope(p.site).pattern]}))
+    setGranted(!!p.site&&await chrome.permissions.contains({origins:scope(p.site).origins}))
     setView(await request<View>('profile',p))
     setActive(p.site&&p.tabId?await selectMode(p.tabId,p.site).catch(()=>'Off' as const):'Off')
   }
@@ -52,8 +52,11 @@ function Popup(){
     setBusy(true)
     try{
       if(mode!=='Off'&&!granted&&setting!=='Manual'){
-        const origins=[scope(page.site).pattern]
-        if(!await chrome.permissions.request({origins}))throw Error()
+        const {origins}=scope(page.site)
+        if(!await chrome.permissions.request({origins})){
+          setWarning('Site access declined. Your settings are unchanged.')
+          return
+        }
       }
       if(exclude||mode!=='Off'){
         const rule:Rule={private:view.rule.private,activation:mode}
@@ -95,7 +98,7 @@ function Popup(){
         <button className="link" onClick={()=>void update('reminder',{action:'dismiss'})}>Dismiss for a month</button></div>}
       <div className="summary">
         <div className="row">
-          <button className="link assess" onClick={()=>void chrome.tabs.create({url:chrome.runtime.getURL('setup.html')})}>{Object.values(view.records).some(r=>r.assessment!==undefined)?'Retake assessment':'Take initial assessment'}</button>
+          <button className="link assess" onClick={()=>void chrome.tabs.create({url:chrome.runtime.getURL('setup.html')})}>{Object.values(view.records).some(r=>r.assessment!==undefined)?'Refine my reading level':'Take initial assessment'}</button>
           <button className="link assess" onClick={()=>setPractice(true)}>Practice</button>
         </div>
         <div className="row"><label htmlFor="level">Starting level</label>

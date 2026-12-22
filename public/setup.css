@@ -12,6 +12,15 @@ label,select,.link,summary{font-size:15px}
 button{padding:10px 16px}
 .scripts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0}
 .scripts button{padding:22px 4px;font-weight:600}
+.options,.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.options button{text-align:left;padding:16px}
+.options{margin-top:10px}
+.options span{font-size:14px;margin-top:5px}
+.compare{margin-bottom:14px}
+.compare button{font-size:14px}
+.compare button[aria-pressed=true]{color:white;background:#115b4f}
+dialog{max-width:min(420px,90vw);border:1px solid #ccd9d3;border-radius:16px;padding:24px;color:inherit}
+dialog::backdrop{background:#071e1b77}
 .scripts span{font-size:clamp(20px,4vw,32px);margin-bottom:8px;color:inherit}
 .sentence,.review{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:20px 0}
 .sentence button,.sentence span,ruby{font-size:24px}

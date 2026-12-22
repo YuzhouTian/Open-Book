@@ -22,6 +22,15 @@ export const estimates={Simplified:index('Simplified'),Traditional:index('Tradit
 export const combined=new Map(estimates.Simplified)
 for(const [key,band] of estimates.Traditional)combined.set(key,Math.min(combined.get(key)??Infinity,band))
 
+// The source lists are in frequency order. Shared readings use the earlier rank.
+function ranks(list:Map<string,number>){
+  return new Map([...list.keys()].map((key,i)=>[key,i+1]))
+}
+const positions={Simplified:ranks(estimates.Simplified),Traditional:ranks(estimates.Traditional)}
+const shared=new Map(positions.Simplified)
+for(const [key,rank] of positions.Traditional)shared.set(key,Math.min(shared.get(key)??Infinity,rank))
+export function frequencyRanks(script?:Script){return script?positions[script]:shared}
+
 // Explicit keys keep the assessment independent of estimated pronunciations.
 const core=[
   ['今天我和他在家看书，读到一篇关于银行服务的报道。','今天我和他在家看書，讀到一篇關於銀行服務的報道。','jīn tiān wǒ hé tā zài jiā kàn shū dú dào yī piān guān yú yín háng fú wù de bào dào'],

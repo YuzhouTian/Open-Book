@@ -4,6 +4,7 @@ import {request,type View} from './client'
 import {validate,totals,type Snapshot} from './learning'
 import {scopes,type Scope} from './data'
 const options={
+ assessment:['Reset assessment','Clear assessment answers and passage history. Return to Starter. Keep manual choices, restored hints, checks, history, corrections and settings.'],
  history:['Clear history','Remove daily checks, lookup counts and chart history. Keep recognition, lifetime checks, progress toward the next restored hint, corrections and settings. The chart restarts today.'],
  learning:['Reset learning','Remove recognition, assessment answers, all checks and history. Return to Starter. Keep pronunciation corrections, script, assistance, appearance, reminders and site settings.'],
  everything:['Reset everything','Erase learning, history, corrections and site rules, including private reading and exclusions. Restore default settings and turn off reminders. Open readers stop. Chrome website permissions stay in place.']
@@ -86,6 +87,7 @@ function Backup(){
  const counts=preview&&totals(preview.data.profile)
  return <main><a href="progress.html?general">← General settings</a><h1>Manage your data</h1>
  <section><h2>Save this profile</h2>
+ <p>Backups with calibration history require Open Book 0.4.9 or later.</p>
  <p>The JSON file is unencrypted. It includes your reading choices, saved expressions and pronunciation corrections, level, assistance, Pinyin appearance and daily activity. Keep it somewhere private.</p>
  <label><input type="checkbox" checked={include} onChange={e=>setInclude(e.target.checked)}/> Include site names, preferences and private rules</label>
  <button disabled={busy} onClick={save}>Download current backup</button>
@@ -95,6 +97,7 @@ function Backup(){
  <input aria-label="Choose backup" type="file" accept="application/json,.json" disabled={busy} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void load(file)}}/>
  {preview&&counts&&<aside><strong>{preview.data.date} · {preview.data.profile.level} · {preview.data.profile.assistance??'Balanced'}</strong>
  <p>{counts.known} known · {counts.estimated} estimated at baseline · {counts.checks} checks · {Object.keys(preview.data.profile.history).length} {Object.keys(preview.data.profile.history).length===1?'day':'days'} of history</p>
+ {preview.data.version===2&&<p>Includes calibration. Requires Open Book 0.4.9 or later.</p>}
  {preview.data.profile.baseline&&<p>Daily history restarted {preview.data.profile.baseline.date}. Checks include earlier activity.</p>}
  <p>Pinyin · {preview.data.profile.appearance?.size??10} px · {preview.data.profile.appearance?.position??'above'} · {preview.data.profile.appearance?.opacity??100}% · {preview.data.profile.appearance?.color??'auto'}</p>
  <p>Saved corrections · {Object.keys(preview.data.profile.corrections??{}).length}</p>

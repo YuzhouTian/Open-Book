@@ -6,10 +6,10 @@ Open Book is the working name. The reader chose the open-book icon and approved 
 
 | Start here | Contents |
 | --- | --- |
-| [Technical design](docs/technical-design.md) | Architecture, Chinese processing, personalisation, local data and privacy |
-| [Development roadmap](docs/development-roadmap.md) | Milestones, release criteria and browser rollout |
-| [UX specification](docs/ux-design.md) | Agreed interactions, design defaults, learning rules, screen layouts and prototype history |
-| [Acceptance checklist](docs/acceptance-checklist.md) | Reading session, real website tests, data checks and examples for both scripts |
+| [Technical design](../technical-design.md) | Architecture, Chinese processing, personalisation, local data and privacy |
+| [Development roadmap](../development-roadmap.md) | Milestones, release criteria and browser rollout |
+| [UX specification](../ux-design.md) | Agreed interactions, design defaults, learning rules, screen layouts and prototype history |
+| [Acceptance checklist](../acceptance-checklist.md) | Reading session, real website tests, data checks and examples for both scripts |
 
 ## Why build this?
 
@@ -44,6 +44,6 @@ Later possibilities include audio, selected-sentence translation, manual phrase 
 
 ## Next build · 0.1 Chrome layout trial
 
-Test a small verified vocabulary on news, a changing feed, artificial conversations and a crowded portal. Compare annotation approaches and check text wrapping, selection, copying, links, editing and clean removal. Record limitations against the [four environments](docs/acceptance-checklist.md#four-environments-from-prototype-4). Prototype 4 used simulated pages. No live-site results have been recorded.
+Test a small verified vocabulary on news, a changing feed, artificial conversations and a crowded portal. Compare annotation approaches and check text wrapping, selection, copying, links, editing and clean removal. Record limitations against the [four environments](../acceptance-checklist.md#four-environments-from-prototype-4). Prototype 4 used simulated pages. No live-site results have been recorded.
 
-The [roadmap](docs/development-roadmap.md) puts the language trial next, then a usable Chrome reader with persistent learning, private reading and portable backups. Firefox follows immediately after the Chrome MVP. Complete onboarding, progress and recognition management follow for both browsers. Version 1.0 is a personal-use release. Public distribution requires a separate decision.
+The [roadmap](../development-roadmap.md) puts the language trial next, then a usable Chrome reader with persistent learning, private reading and portable backups. Firefox follows immediately after the Chrome MVP. Complete onboarding, progress and recognition management follow for both browsers. Version 1.0 is a personal-use release. Public distribution requires a separate decision.

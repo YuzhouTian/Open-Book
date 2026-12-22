@@ -142,6 +142,7 @@ function Progress(){
             <small>{p.level} baseline · {counts.active.toLocaleString()} active with {p.assistance??'Balanced'} assistance</small>
           </section>
         </div>
+        <p>{Object.values(p.records).filter(r=>r.assessment!==undefined).length} distinct readings tested · <a href="setup.html" target="_blank" rel="noopener">Refine my reading level</a></p>
         <History profile={p}/>
       </>}
       <section>

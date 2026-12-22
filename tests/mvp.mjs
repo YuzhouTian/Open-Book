@@ -1,4 +1,4 @@
-import {setupTest,openSetup} from './setup.mjs'
+import {setupTest,openSetup,calibrationTest} from './setup.mjs'
 import {chromium} from 'playwright'
 import {assess,estimates} from '../src/vocabulary.ts'
 import {cp,readFile,writeFile,mkdtemp} from 'node:fs/promises'
@@ -62,6 +62,11 @@ async function hover(p,ms){
  await p.waitForTimeout(ms)
 }
 async function leave(p){await p.mouse.move(5,5);await p.waitForTimeout(160)}
+async function runCalibration(){
+  const trial=await launch(path.join(tmp,'calibration'))
+  try{await calibrationTest(trial,ink)}finally{await trial.ctx.close()}
+}
+if(process.argv.includes('--calibration')){await runCalibration();process.exit(0)}
 const {dataTest}=await import('./data.mjs')
 const dataDir=path.join(tmp,'data')
 const dataTrial=await launch(dataDir)
@@ -79,8 +84,11 @@ const next=await launch(setupDir)
 try{
   assert.equal(next.ctx.pages().some(p=>p.url().endsWith('/setup.html')),false)
   assert.equal((await next.profile()).records['行 háng'].assessment,true)
+  assert.equal((await next.backup()).version,2)
+  assert.equal((await next.profile()).calibration.Simplified.length,1)
 }finally{await next.ctx.close()}
 if(process.argv.includes('--setup'))process.exit(0)
+await runCalibration()
 const {activationTest}=await import('./activation.mjs')
 const activation=await launch(path.join(tmp,'activation'))
 try{await activationTest(activation)}finally{await activation.ctx.close()}
@@ -322,14 +330,19 @@ try{
  assert.equal((await profile()).records['書 shū'].assessment,true)
  assert.equal((await profile()).records['书 shū'],undefined)
  const snapshot=await c.backup()
+ assert.equal(snapshot.version,2)
  await c.send('restore',{data:snapshot,revision:(await profile()).revision})
  await ui.reload()
- await ui.getByText('Start reading check').click()
+ await ui.getByRole('button',{name:/Full assessment/}).click()
+ for(let i=1;i<6;i++)await ui.getByText('Next passage').click()
+ ui.once('dialog',dialog=>dialog.accept())
  await ui.getByText('Preview results').click()
- await ui.getByText('Save assessment').click()
+ await ui.getByText('Save calibration').click()
  await ui.getByText('Ready to read').waitFor()
- assert.equal((await profile()).level,'All hints')
- assert.equal((await profile()).records['書 shū'].assessment,false)
+ const updated=await profile()
+ assert.equal(updated.calibration.Traditional.length,2)
+ assert.equal(updated.records[key].state,'learning')
+ assert.ok(Object.keys(updated.records).length>Object.keys(snapshot.profile.records).length)
  await ui.close()
  await p.bringToFront()
  await c.send('site',{rule:{activation:'manual',private:false}})

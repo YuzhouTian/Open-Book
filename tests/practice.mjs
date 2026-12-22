@@ -58,7 +58,7 @@ export async function practiceTest({ui,profile,backup,send}){
  ui=popup
  await ui.reload()
  help=ui.getByLabel('Adaptive assistance')
- await ui.getByText('Retake assessment').waitFor()
+ await ui.getByText('Refine my reading level').waitFor()
  const saved=await profile()
  assert.equal(saved.assistance,'Maximum')
  assert.equal(saved.script,'Traditional')
@@ -78,7 +78,7 @@ export async function practiceTest({ui,profile,backup,send}){
  await cell('週 zhōu').waitFor()
  await help.selectOption('Light')
  await click('Save settings')
- await ui.getByText('Retake assessment').waitFor()
+ await ui.getByText('Refine my reading level').waitFor()
  assert.equal((await profile()).assistance,'Light')
  assert.equal((await profile()).records['你 nǐ'].state,'known')
  console.log('Practice, calibration, skip, cancellation, conflict and save passed')

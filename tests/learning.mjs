@@ -87,11 +87,43 @@ act({type:'level',level:'Advanced'})
 assert.equal(status(p,'图 tú'),'unassessed')
 assert.equal(status(p,'圖 tú'),'estimated')
 assert.equal(totals(p).known,2)
-const data={version:1,profile:p,date:today()}
+const data={version:2,profile:p,date:today()}
 validate(data)
 delete p.assistance
 validate(data)
-assert.equal(totals(p).estimated,totals(p).active)
+assert.deepEqual(totals(p),totals({...p,assistance:'Balanced'}))
 p.assistance='invalid'
 assert.throws(()=>validate(data))
+for(const script of Object.keys(estimates)){
+  const model=initial(),profile=model.profile
+  profile.script=script
+  const keys=[...estimates[script].keys()]
+  const at=rank=>status(profile,keys[rank-1])
+  const mark=(rank,state)=>change(model,{type:'mark',key:keys[rank-1],state},false)
+  assert.equal(totals(profile).active,85)
+  assert.equal(at(90),'unassessed')
+  mark(92,'known')
+  assert.equal(at(90),'estimated')
+  assert.equal(totals(profile).known,1)
+  mark(82,'learning')
+  assert.equal(at(90),'unassessed')
+  assert.equal(at(80),'unassessed')
+  assert.equal(at(1),'estimated')
+  assert.equal(at(92),'known')
+  assert.equal(profile.records[keys[89]],undefined)
+  change(model,{type:'undo'},false)
+  assert.equal(at(90),'estimated')
+  mark(300,'known')
+  mark(300,'known')
+  mark(302,'known')
+  assert.equal(at(301),'unassessed')
+  mark(303,'known')
+  assert.equal(at(301),'estimated')
+  assert.equal(at(500),'unassessed')
+  assert.equal(status(profile,'行 háng'),'unassessed')
+  assert.equal(totals(profile).active,keys.filter(k=>status(profile,k)==='estimated').length)
+  profile.assistance='Maximum'
+  assert.equal(at(301),'unassessed')
+  assert.equal(at(303),'known')
+}
 console.log('Assessment, contextual readings, assistance, restoration and legacy profiles passed')
