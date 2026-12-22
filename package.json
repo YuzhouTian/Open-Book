@@ -1,0 +1,20 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node build.mjs",
+    "test": "npm run build && node tests/learning.mjs && node tests/language.mjs && node tests/quality.mjs && node tests/quality.mjs --holdout && node tests/quality.mjs --longer && node tests/run.mjs && node tests/wrapping.mjs && node tests/mvp.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.10",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.25.12",
+    "pinyin-pro": "3.29.5",
+    "playwright": "1.63.0",
+    "react": "19.2.1",
+    "react-dom": "19.2.1",
+    "typescript": "5.9.3"
+  }
+}
+

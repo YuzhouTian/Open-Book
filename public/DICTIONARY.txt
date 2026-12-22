@@ -1,0 +1,20 @@
+Open Book uses CC-CEDICT, a community-maintained Chinese-English dictionary published by MDBG.
+Source https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+Snapshot 2026-12-21T04:22:23Z, 125610 entries, format v1
+Archive SHA256 CABE2C2C4272C339FA4235968017D428532429236AEC26071226B064940A3ED7
+Referenced work CEDICT Copyright (C) 1997, 1998 Paul Andrew Denisowski.
+Data licensed under Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+The bundled data is decompressed without editing. Displayed extracts have reformatted tones, ranked entries, shortened senses and contextual tone adjustments. Adaptations of the data use the same CC BY-SA 4.0 licence.
+Corrections https://cc-cedict.org/editor/editor.php
+
+Open Book frequency rankings
+Qing Cai and Marc Brysbaert (2010), SUBTLEX-CH: Chinese Word and Character
+Frequencies Based on Film Subtitles. PLOS ONE 5(6), e10729. Files S1, SUBTLEX-CH-WF.
+https://doi.org/10.1371/journal.pone.0010729.s002
+https://figshare.com/articles/dataset/143218
+Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+The local source extract retains Han words and raw counts only. Open Book
+matches these counts to CC-CEDICT forms and pronunciations, filters ambiguous
+positions, selects one reading per character and ranks each script separately.
+The resulting rankings are distributed under CC BY-SA 4.0 as above.

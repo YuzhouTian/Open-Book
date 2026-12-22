@@ -1,49 +1,71 @@
-# Open Book
+# Open Book 0.4.0 · Chrome reading trial
 
-**Heritage Chinese Reading Companion · Desktop browser extension**
+The [original project brief](PLANNING.md), [technical design](docs/technical-design.md), [roadmap](docs/development-roadmap.md), [UX specification](docs/ux-design.md) and [acceptance checklist](docs/acceptance-checklist.md) preserve the planning history. This README describes the current Chrome build.
 
-Open Book is the working name. The reader chose the open-book icon and approved the reading experience in Prototype 4. Product discovery, feature discovery and the first UX design pass are complete. **All five technical planning rounds are approved.** Development starts with a Chrome layout trial on Windows. No production extension has been built yet.
+For a fresh checkout, follow [Development](#development) to build the extension before loading it in Chrome.
 
-| Start here | Contents |
-| --- | --- |
-| [Technical design](docs/technical-design.md) | Architecture, Chinese processing, personalisation, local data and privacy |
-| [Development roadmap](docs/development-roadmap.md) | Milestones, release criteria and browser rollout |
-| [UX specification](docs/ux-design.md) | Agreed interactions, design defaults, learning rules, screen layouts and prototype history |
-| [Acceptance checklist](docs/acceptance-checklist.md) | Reading session, real website tests, data checks and examples for both scripts |
+Use the **dist** folder in this Desktop project. If you already loaded it, open `chrome://extensions`, reload Open Book, then refresh the page you want to read. For a new profile, enable Developer mode and use Load unpacked → dist. Keep the folder in place. Use a separate Chrome profile for each reader.
 
-## Why build this?
+## Initial assessment
 
-A heritage Mandarin speaker can follow a family conversation yet abandon an article after several trips to a translator. Full English translation removes much of the opportunity to practise recognising characters. Our aim is to keep the reader in the original Chinese text and gradually reduce the help they need.
+Open the toolbar popup and choose **Take initial assessment** above Starting level. Choose Simplified or Traditional, then select characters you can pronounce in context. Repeated readings count once. The two sentences sample 55 distinct readings, including separate choices for 行 in 银行 and 步行. Borderline or inconsistent answers unlock a third sentence for the uncertain band. Preview the pronunciations and save, or skip and choose a level manually.
 
-The initial reader is confident with conversational Mandarin and Pinyin, has elementary literacy and finds character recognition the biggest obstacle. Formal vocabulary can also be unfamiliar. The reader estimates that Pinyin alone resolves about 70% of difficulties. Test that estimate with real reading sessions.
+Adaptive hides confirmed readings and keeps hints for the ones left blank. The estimate uses consecutive bands with at least five examples and 80% recognition in each. Distinct forms in the other script are excluded from new estimates. **Retake assessment** updates the readings sampled again and preserves manual choices. Assessment results are included in backups.
 
-Start with desktop news and web content. Messages, Douyin and Xiaohongshu motivate the broader vision. Native iPhone apps and text inside images or video require separate exploration. Begin with personal use and consider a wider release for heritage speakers later. Prefer everyday reading over compulsory study or flashcards.
+## First article
 
-**First success test** — Can the reader comfortably finish an article they would otherwise abandon without opening a separate translator? Longer term, compare independent recognition and reliance on hints across passages of similar difficulty.
+1. Turn **Open Book** on in the toolbar popup. Open a Chinese article and Adaptive will start automatically. Starter is the default if you skip the assessment. Choose another rough level at any time.
+2. Click a Pinyin syllable to toggle that character’s reading between Known and Learning. To bring back a hidden hint in Adaptive, hover above the character and click the revealed syllable. You can also hover over a character or its Pinyin. On the word card, check the selected character, then click **Known** or **Learning**. You can also press **Shift+K** or **Shift+L** while pointing at the character or its Pinyin. A confirmation shows which reading was saved. In Adaptive, Known hides that reading and Learning keeps its hint. Full Pinyin keeps all hints visible and Hover only keeps them hidden until you point. Escape closes the card. The popup can undo the latest deliberate change, including the previous partial check count.
+3. **Full Pinyin** shows all available readings where spacing permits. **Hover only** leaves page spacing alone. **Off** removes the layer and spacing from this tab. Wikipedia paragraphs can rewrap beside infoboxes. Constrained areas use hover.
+4. Look up 银行, 行, or 我得去医院 in the popup. Press Enter to record a dictionary lookup count. The query itself is never stored.
 
-## The reading experience
+## How hints work
 
-Keep the reader on the original website. In **Adaptive**, show tone-marked Pinyin above unfamiliar readings only. With 经 familiar and 济 unfamiliar, 经济 gets just **jì**. Hover for **jīng jì**, click the word for an English translation or click the hint to mark that reading known. Undo is available.
+Starting level sets the baseline for vocabulary estimates. Each script has 4,000 frequency-ranked character readings. These are rough estimates of coverage within the list. They cannot establish total vocabulary size or literacy. Skipping the assessment uses both scripts until you take it. Existing profiles keep their level and use the expanded lists, so more hints may be hidden after upgrading.
 
-The toolbar also offers **Full Pinyin**, **Hover only** and **Off**. The reader chooses Hover only for crowded pages. It shows a clickable floating pronunciation label without adding line spacing. Remember the last enabled mode across the site and its subdomains. Off pauses only the current tab.
+| Starting level | One script | Both scripts combined |
+| --- | ---: | ---: |
+| All hints | 0 | 0 |
+| Starter | 100 | 131 |
+| Everyday | 500 | 667 |
+| Regular | 1,200 | 1,646 |
+| Independent | 2,200 | 3,017 |
+| Advanced | 4,000 | 5,457 |
 
-Recognition belongs to a character and its pronunciation. Knowing 行 as **háng** in 银行 leaves **xíng** in 行走 independent. Visually distinct Simplified and Traditional forms are tracked separately. Explicit choices take priority over estimates.
+The table shows maximum coverage before individual choices. Each character has one eligible pronunciation per script. For example, 行 xíng can be estimated while 行 háng in 银行 needs its own confirmation. Shared readings count once in the combined list and enter at the earlier of their two bands. Existing profiles can retake the assessment to test the expanded range. Manual choices stay in place.
 
-## First personal-use release
+**Adaptive assistance** changes how many bands can hide hints. Minimal adds two bands, Light adds one, Balanced (default) uses the baseline, Extra removes one and Maximum disables all estimates. The range stops at either end of the table. Confirmed, learning and restored readings take priority and are excluded from estimates. The popup separates confirmed readings, additional baseline estimates and currently active estimates. Changing assistance preserves the baseline and partial checks. Older backups open with Balanced assistance.
 
-| Area | Scope |
-| --- | --- |
-| Reading | Contextual pronunciation, both scripts, selective hints, full-word hover and four modes |
-| Dictionary | Translation first, aligned Pinyin, expandable alternative readings and character meanings, one-click recognition changes |
-| Personalisation | Persistent decisions, Undo, three deliberate checks to restore estimated hints, five assistance levels |
-| Browser controls | Remembered site activation by default, automatic and manual options, quick controls and detailed settings |
-| Onboarding | Short assessment or proficiency choice, personalised preview, interactive practice and reassessment |
-| Progress | Confirmed and estimated readings, history, ranked checks, searchable readings, bulk edits, export, import and reset |
+Distinct readings of a character have separate keys. The same reading shares progress across contexts, including predictable tone changes. Different character forms are independent.
 
-Later possibilities include audio, selected-sentence translation, manual phrase lookup, iPhone workflows, text in images or video and wider distribution. No mandatory flashcards, streaks or full-page English translation.
+Adaptive hides known readings and eligible estimated readings. In Adaptive and Hover only, pointing at one character continuously for a second records one check until the pointer leaves. A brief dictionary reveal is insufficient. Three checks on an actively estimated reading bring its hint back. Confirmed readings stay known. Ambiguous candidates that disagree on pronunciation are excluded from automatic checks. Full Pinyin and Off never record checks.
 
-## Next build · 0.1 Chrome layout trial
+## Site controls and privacy
 
-Test a small verified vocabulary on news, a changing feed, artificial conversations and a crowded portal. Compare annotation approaches and check text wrapping, selection, copying, links, editing and clean removal. Record limitations against the [four environments](docs/acceptance-checklist.md#four-environments-from-prototype-4). Prototype 4 used simulated pages. No live-site results have been recorded.
+The master switch starts off. Chrome needs access to HTTP and HTTPS pages so Open Book can detect Chinese characters locally, including text added after loading. When enabled, Adaptive starts on matching pages. The switch is saved locally across browser restarts. Turning it off removes hints across tabs and leaves dictionary search available.
 
-The [roadmap](docs/development-roadmap.md) puts the language trial next, then a usable Chrome reader with persistent learning, private reading and portable backups. Firefox follows immediately after the Chrome MVP. Complete onboarding, progress and recognition management follow for both browsers. Version 1.0 is a personal-use release. Public distribution requires a separate decision.
+**Site shortcut** overrides Adaptive for the exact scheme and hostname on future visits. Press Apply to use the choice immediately. **Keep off** excludes the site. The **Off** reading mode pauses just the current document until you reload or choose another mode.
+
+**Private reading** suppresses checks and lookup counts for that site. Explicit choices and their net changes still save. Reading settings and progress live in extension-owned IndexedDB. Site preferences are separate from activity history. Counts use local calendar dates. There is no account, analytics or remote dictionary service. Reinstalling, deleting the profile or moving the unpacked extension may lose access to local progress.
+
+**Backup & restore** downloads an unencrypted JSON file. Keep it private. Site rules are optional. A preview shows counts and date. Save your current profile before replacing it. Restoring never grants website access. If progress changes after preview, open the file again.
+
+## Frequency data
+
+Open Book uses [Cai and Brysbaert’s SUBTLEX-CH word counts](https://doi.org/10.1371/journal.pone.0010729.s002) and the bundled CC-CEDICT dictionary. Both rankings reflect Simplified Chinese film subtitles. Traditional forms come from dictionary entries for each word, so the rankings do not measure Taiwan or Hong Kong usage independently. Subtitle dialogue can underrepresent formal writing. Band cutoffs are provisional.
+
+Run `node rank.mjs` with Node 24 to reproduce `src/ranked.ts` offline from the two archives in `data`. To regenerate the frequency extract, pass the path to the original SUBTLEX-CH-WF file as the first argument. The published Files S1 ZIP has SHA256 `CCED9CB382914B93956A24FD06C10DE709D351FF4501AC94C9AB136004421F07`.
+
+The generator weights each character reading by the count of its parent word. It skips unresolved positions where dictionary entries disagree on form or pronunciation. A reviewed set of frequent standalone characters supplies common readings for ambiguous entries. Other readings need at least 70% of the character’s assigned occurrences. Only the top 4,000 eligible pairs per script ship in the rankings. The source counts stay outside the extension. See [data credits and licences](public/DICTIONARY.txt).
+
+## Development
+
+Use Node 24. Run `npm ci`, `npx playwright install chromium --no-shell` and `npm test`. Rebuild with `npm run build`. Only load dist. Test copies under results use fixture permissions and disposable profiles. The previous build remains in results/v0.2.2.
+
+- [Chrome MVP results and limitations](MVP-TRIAL.md)
+- [Language and dictionary evidence](LANGUAGE-TRIAL.md) · [dictionary licence](public/DICTIONARY.txt)
+- [Layout history](TRIAL.md)
+- For public-page checks, run `node tests/field.mjs`, `node tests/spot.mjs`, `node tests/speed.mjs` and `node tests/wrapping.mjs --live`. These visit public sites without signing in. The field test declines optional cookies on Rednote if prompted.
+- `node tests/wiki-reading.mjs` opens a temporary Wikipedia test window. Use a regular separate Chrome profile for ongoing learning. The disposable session does not keep your progress. `node tests/run.mjs --clipboard` replaces clipboard content with a synthetic sentence.
+
+

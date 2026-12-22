@@ -1,0 +1,43 @@
+import {status,change,originFor,standard,today,totals,validate,validateSite,type Action,type Rule,type Snapshot} from './learning'
+import {transact} from './storage'
+type Message=Action|{type:'profile'}|{type:'site',rule:Rule}|{type:'backup',includeSites:boolean}|{type:'restore',data:Snapshot,revision:number}
+type Request=Message&{site?:string,incognito?:boolean}
+async function notify(){
+  const tabs=await chrome.tabs.query({})
+  await Promise.all(tabs.map(t=>t.id?chrome.tabs.sendMessage(t.id,{type:'profileChanged'}).catch(()=>{}):undefined))
+}
+async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
+  const page=!!originFor(sender.url)
+  if(page&&!['profile','check','mark','toggle','undo'].includes(req.type))throw Error('Page request rejected')
+  const site=page?originFor(sender.url):originFor(req.site)
+  if(req.type==='profile')return transact(m=>{
+    const {level,records,script}=m.profile
+    const rule=m.sites[site]??standard
+    return {value:{level,records,script,assistance:m.profile.assistance??'Balanced',rule,revision:m.revision,undo:m.undo?.key,counts:totals(m.profile)}}
+  })
+  if(req.type==='backup')return transact(m=>({value:{date:today(),version:1,profile:m.profile,...(req.includeSites?{sites:m.sites}:{})}}))
+  if(req.type==='site')validateSite(site,req.rule)
+  if(req.type==='restore')validate(req.data)
+  const write=await transact<boolean|string>(m=>{
+    let changed=true
+    if(req.type==='site'){
+      if(req.rule.activation==='manual'&&!req.rule.private)delete m.sites[site]
+      else m.sites[site]=req.rule
+    }else if(req.type==='restore'){
+      if(m.revision!==req.revision)throw Error('Progress changed. Reopen the file to preview it again.')
+      m.profile=req.data.profile
+      if(req.data.sites)m.sites=req.data.sites
+      delete m.undo
+    }else{
+      changed=change(m,req,!!(m.sites[site]?.private||sender.tab?.incognito||req.incognito))
+    }
+    return {write:changed,value:changed&&req.type==='toggle'?status(m.profile,req.key):changed}
+  })
+  if(write)await notify()
+  return write
+}
+chrome.runtime.onMessage.addListener((req:Request,sender,respond)=>{
+  if(!['profile','site','check','lookupCount','mark','toggle','assess','assistance','level','undo','backup','restore'].includes(req.type))return false
+  processRequest(req,sender).then(value=>respond({value})).catch(e=>respond({error:e.message||'Could not update Open Book'}))
+  return true
+})

@@ -1,0 +1,16 @@
+# Open Book · Data, storage and privacy
+
+Accepted as starting defaults. Decisions 1–4 correspond to questions 3, 4, 8 and 13. Round 1 established offline learning, per-site private reading, opt-out analytics and automatic error reporting subject to applicable consent rules.
+
+## Major decisions
+
+1. **Browser transfer.** Start with independent local profiles and a portable backup, no account. Transfer from Chrome to Firefox before switching daily browsers. Revisit live sync if readings are routinely updated in both. Never combine the two readers automatically.
+2. **Backup and recovery.** Use a versioned, readable JSON file. Include recognition states and sources, assessment baseline, counters, progress history, corrections and general reading settings. Omit site preferences by default, with a separate opt-in for domains, exclusions and private rules. Never import browser grants, reporting consent or temporary tab state. Explain that the file is unencrypted and may contain personal vocabulary. Offer a monthly reminder after changes, dismissible and optional. Validate before writing, preview counts and date, offer export of current data and require confirmation for replacement. Preserve local site settings if excluded. Never silently merge or overwrite newer changes.
+3. **History.** Keep daily totals per reading for deliberate checks, lifetime counts, separate restoration counters and daily net confirmed totals. Store dictionary lookup counts separately by day without a list of queried phrases. Avoid exact timestamps, page text, URLs or source sites in progress. Private sites record only explicit changes and their necessary effects. Keep history locally until cleared. Allow clearing activity history without losing recognition, corrections or pending restoration counters. Restart charts from current totals. Offer a separate confirmed full reset.
+4. **Reporting.** Limit analytics to coarse totals for extension controls and errors to predefined codes, extension version and browser family. Separate opt-outs during setup and in settings. Honour browser consent choices and require affirmative permission where applicable. No page data, readings, lookup terms, domains, identifiers, raw errors or private-site events. Suppress reporting until configured and verified. Review receiving service metadata, log retention and deletion before describing reports as anonymous.
+
+## Engineering and tests
+
+Use separate confirmed actions to clear activity history, reset the learning profile while retaining preferences, or reset everything locally. Offer export before resetting. Notify open tabs when recognition changes while preserving independent tab pauses.
+
+Use an extension-owned IndexedDB database for learning records and small extension-local preferences. Use calendar dates in the reader's local time when recording daily totals. Keep historical dates stable. Apply related learning updates together. Version stored data and test upgrades on disposable profiles. Verify interrupted imports, invalid files, unsupported versions, round-trip restoration across browsers, overlapping edits in two tabs, separate readers, private sites, revoked consent and offline use. Inspect stored records, exports and network requests for unintended content.
