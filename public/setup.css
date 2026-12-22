@@ -1,0 +1,38 @@
+body{width:auto;max-width:820px;margin:auto;padding:5vh 24px;font-size:16px}
+.mast strong{font:bold 28px Georgia}
+.mast small{font-size:12px;text-transform:uppercase}
+ol{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;gap:6px;margin:26px 0}
+li{border-top:4px solid #ccd9d3;padding-top:9px;font-size:13px}
+.reached{border-color:#419581}
+[aria-current=step]{font-weight:bold}
+section{background:white;padding:clamp(18px,4vw,38px);border:1px solid #d7e0db;border-radius:20px;font-size:16px}
+h1{font-size:clamp(26px,4vw,36px);outline:none}
+p,.practice p{font-size:16px;line-height:1.55;margin:14px 0}
+label,select,.link,summary{font-size:15px}
+button{padding:10px 16px}
+.scripts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0}
+.scripts button{padding:22px 4px;font-weight:600}
+.scripts span{font-size:clamp(20px,4vw,32px);margin-bottom:8px;color:inherit}
+.sentence,.review{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:20px 0}
+.sentence button,.sentence span,ruby{font-size:24px}
+.sentence button{width:40px;padding:4px 0}
+.sentence button[aria-pressed=true],.scripts button[aria-pressed=true],.dark .sentence button[aria-pressed=true],.dark .scripts button[aria-pressed=true],.picked{background:#cef0df;color:#093f33;border-color:#33826e}
+ruby{padding:3px 6px;border-radius:5px}
+.actions{gap:14px;flex-wrap:wrap;border-top:1px solid #ccd9d3;padding:20px 0 0;margin-top:24px}
+.actions .link{margin-right:auto}
+.practice{margin-top:20px}
+.paper .row,.feedback,.meaning{padding:10px 14px;font-size:15px;line-height:1.5}
+.meaning{height:auto;min-height:70px}
+.passage{padding:18px 12px;gap:8px 0}
+.passage button{font-size:25px;line-height:30px;width:40px}
+.passage button span{font-size:14px;line-height:19px}
+.compact{padding-top:26px;gap:2px 0}
+.compact button{width:27px;font-size:22px}
+@media(max-width:550px){
+body{padding:16px 10px}
+.scripts{grid-template-columns:1fr}
+.scripts button{padding:10px}
+li{font-size:11px}
+.row{flex-wrap:wrap}
+.sentence button{width:35px}
+}

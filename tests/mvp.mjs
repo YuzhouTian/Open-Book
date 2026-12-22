@@ -1,3 +1,4 @@
+import {setupTest,openSetup} from './setup.mjs'
 import {chromium} from 'playwright'
 import {assess,estimates} from '../src/vocabulary.ts'
 import {cp,readFile,writeFile,mkdtemp} from 'node:fs/promises'
@@ -61,6 +62,15 @@ async function hover(p,ms){
  await p.waitForTimeout(ms)
 }
 async function leave(p){await p.mouse.move(5,5);await p.waitForTimeout(160)}
+const setupDir=path.join(tmp,'setup')
+const setup=await launch(setupDir)
+try{await setupTest(setup)}finally{await setup.ctx.close()}
+const next=await launch(setupDir)
+try{
+  assert.equal(next.ctx.pages().some(p=>p.url().endsWith('/setup.html')),false)
+  assert.equal((await next.profile()).records['行 háng'].assessment,true)
+}finally{await next.ctx.close()}
+if(process.argv.includes('--setup'))process.exit(0)
 const {activationTest}=await import('./activation.mjs')
 const activation=await launch(path.join(tmp,'activation'))
 try{await activationTest(activation)}finally{await activation.ctx.close()}
@@ -279,14 +289,15 @@ try{
  await c.send('restore',{data:saved,revision:0})
  assert.deepEqual(await c.backup(true),saved)
  const p=await c.open()
- const {ui,profile,mode}=c
- await ui.getByRole('button',{name:'Take initial assessment'}).click()
- await ui.getByText('Traditional',{exact:true}).click()
+ const {profile,mode}=c
+ const ui=await openSetup(c.ui,'Take initial assessment')
+ await ui.getByRole('button',{name:/Traditional/}).click()
+ await ui.getByText('Start reading check').click()
  await ui.getByText('和',{exact:true}).first().click()
  assert.equal(await ui.locator('.sentence button[aria-pressed=true]').count(),2)
  await ui.getByText('Preview results').click()
  assert.equal((await profile()).script,undefined)
- await ui.getByText('Edit answers').click()
+ await ui.getByText('Back').click()
  for(const reading of assess('Traditional',0,[]).sample){
    if(!(estimates.Traditional.get(reading)<=3)||reading==='和 hé')continue
    const ch=reading[0]
@@ -296,18 +307,21 @@ try{
  await ui.getByText('Preview results').click()
  await ui.getByText('Regular · Traditional').waitFor()
  await ui.getByText('Save assessment').click()
- await ui.getByText('Retake assessment').waitFor()
+ await ui.getByText('Ready to read').waitFor()
  assert.equal((await profile()).records[key].state,'learning')
  assert.equal((await profile()).records['書 shū'].assessment,true)
  assert.equal((await profile()).records['书 shū'],undefined)
  const snapshot=await c.backup()
  await c.send('restore',{data:snapshot,revision:(await profile()).revision})
- await ui.getByText('Retake assessment').click()
+ await ui.reload()
+ await ui.getByText('Start reading check').click()
  await ui.getByText('Preview results').click()
  await ui.getByText('Save assessment').click()
- await ui.getByText('Retake assessment').waitFor()
+ await ui.getByText('Ready to read').waitFor()
  assert.equal((await profile()).level,'All hints')
  assert.equal((await profile()).records['書 shū'].assessment,false)
+ await ui.close()
+ await p.bringToFront()
  await c.send('site',{rule:{activation:'manual',private:false}})
  await mode('Adaptive')
  const point=await p.locator('p').evaluate(el=>{

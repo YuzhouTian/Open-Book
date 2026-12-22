@@ -33,7 +33,14 @@ async function sync(){
     }catch{/* Restricted or closed tab. */}
   }))
 }
-chrome.runtime.onInstalled.addListener(sync)
+chrome.runtime.onInstalled.addListener(async({reason})=>{
+  void sync()
+  // Unpacked extensions may receive another install event on a later launch.
+  const {setupOffered}=await chrome.storage.local.get('setupOffered')
+  if(setupOffered)return
+  if(reason==='install')await chrome.tabs.create({url:chrome.runtime.getURL('setup.html')})
+  await chrome.storage.local.set({setupOffered:true})
+})
 chrome.runtime.onStartup.addListener(register)
 chrome.permissions.onAdded.addListener(sync)
 chrome.permissions.onRemoved.addListener(sync)

@@ -5,8 +5,8 @@ import {levels,assistanceLevels,type Script,type Level,type Assistance} from './
 import {passages,practiceText,suggestion} from './practice'
 import type {HintToken} from './lexicon'
 
-type Props={view:View,script:Script,assessment?:Assessment,back?:()=>void,close:()=>Promise<void>}
-export function Practice({view,script:initialScript,assessment,back,close}:Props){
+type Props={view:View,script:Script,assessment?:Assessment,back?:()=>void,finish?:()=>void,close:()=>Promise<void>}
+export function Practice({view,script:initialScript,assessment,back,finish,close}:Props){
   const [script,setScript]=useState(initialScript)
   const [level,setLevel]=useState<Level>(view.level)
   const [assistance,setAssistance]=useState<Assistance>(view.assistance??'Balanced')
@@ -53,13 +53,14 @@ export function Practice({view,script:initialScript,assessment,back,close}:Props
     const draft:Calibration={type:'calibrate',revision:view.revision,script,level,assessment,assistance,marks}
     try{
       await request('calibrate',draft)
-      await close()
+      if(finish)finish()
+      else await close()
     }catch(e){setError(e instanceof Error?e.message:'Could not save. Try again.');setSaving(false)}
   }
   return <main className="practice">
-    <header><h1>Practice reading</h1><button className="link" disabled={saving} onClick={()=>void close()}>Cancel</button></header>
+    {!finish&&<header><h1>Practice reading</h1><button className="link" disabled={saving} onClick={()=>void close()}>Cancel</button></header>}
     <fieldset disabled={saving}>
-      {assessment?<p>{baseline.level} · {script} · {counts.known} confirmed + {counts.estimated} estimated</p>:
+      {finish?<p>{counts.known} confirmed + {counts.estimated} estimated at baseline · {counts.active} estimates active</p>:
         <div className="row setup">
           <select aria-label="Practice script" value={script} disabled={!!edits.length} onChange={e=>{
             setScript(e.target.value as Script);setSelected(undefined);setRows(undefined)
@@ -73,7 +74,7 @@ export function Practice({view,script:initialScript,assessment,back,close}:Props
           {assistanceLevels.map(a=><option key={a}>{a}</option>)}
         </select>
       </div>
-      <p>Hover for Pinyin and meaning. Click to hide a hint (Known) or restore it (Learning).</p>
+      <p>Hover for Pinyin and meaning. Click to hide a hint (Known) or restore it (Learning).{finish&&" Try Undo after a click. On crowded pages, try Hover only to keep lines close together."}</p>
       {rows?<div className="paper">
         <div className="row">
           <b aria-live="polite">{hoverOnly?'Hover to reveal':shown+' of '+letters.length+' hints visible'}</b>
@@ -104,6 +105,7 @@ export function Practice({view,script:initialScript,assessment,back,close}:Props
       <p>{marks.length?marks.length+' '+(marks.length===1?'edit':'edits')+' · ':''}No checks logged. Save to apply changes.</p>
       {error&&<p role="alert">{error}</p>}
       <div className="row actions">
+        {finish&&<button className="link" onClick={()=>void close()}>Cancel</button>}
         {back&&<button onClick={back}>Back</button>}
         <button className="primary" disabled={!rows} onClick={()=>void save()}>{assessment?'Save assessment':'Save settings'}</button>
       </div>

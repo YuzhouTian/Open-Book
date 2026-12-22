@@ -4,7 +4,7 @@ await cp('public','dist',{recursive:true})
 for(const name of ['tldts','tldts-core','react','react-dom','scheduler']){
   await cp('node_modules/'+name+'/LICENSE','dist/'+name+'-LICENSE.txt')
 }
-await build({entryPoints:['src/popup.tsx','src/reader.ts','src/worker.ts','src/backup.tsx','src/progress.tsx'],bundle:true,outdir:'dist', minify:true,legalComments:'eof'})
+await build({entryPoints:['src/setup.tsx','src/popup.tsx','src/reader.ts','src/worker.ts','src/backup.tsx','src/progress.tsx'],bundle:true,outdir:'dist', minify:true,legalComments:'eof'})
 
 import {gunzipSync} from 'node:zlib'
 import {readFile,writeFile} from 'node:fs/promises'

@@ -1,4 +1,4 @@
-# Open Book 0.4.6 · Chrome reading trial
+# Open Book 0.4.7 · Chrome reading trial
 
 The [original project brief](PLANNING.md), [technical design](docs/technical-design.md), [roadmap](docs/development-roadmap.md), [UX specification](docs/ux-design.md) and [acceptance checklist](docs/acceptance-checklist.md) preserve the planning history. This README describes the current Chrome build.
 
@@ -6,7 +6,19 @@ For a fresh checkout, follow [Development](#development) to build the extension 
 
 Use the **dist** folder in this Desktop project. If you already loaded it, open `chrome://extensions`, reload Open Book, then refresh the page you want to read. For a new profile, enable Developer mode and use Load unpacked → dist. Keep the folder in place. Use a separate Chrome profile for each reader.
 
-## New in 0.4.6 · Settings and activation
+## New in 0.4.7 · Dedicated setup
+
+A new installation opens setup in a browser tab. Updates and restarts leave it closed. To return, choose **Take initial assessment** or **Retake assessment** in the toolbar popup, or **Retake assessment** in General settings. Setup leaves activation and Pinyin appearance alone.
+
+**Quick start.** Choose Simplified or Traditional, then **Skip and choose a level**. The five choices map to Starter through Advanced. Preview the hints and choose **Save settings**. Skipping preserves earlier assessment answers and adds no confirmations unless you explicitly mark a reading Known.
+
+**Try the reading check.** Select 和 and check that both copies change together. Click either to clear them. Selecting 行 in 银行 should leave 行 in 步行 unselected. Choose **Preview results**, expand **Review readings and estimate**, and try the practice paragraph. Use **Back** to revise your answers. Saving takes you to instructions for enabling your first article.
+
+**Reader trial.** For each reader and script, time the quick path from Welcome to Ready against two minutes and the reading check against five. Record any unwanted or missing hints, difficulty finding Undo and whether Hover only helps. Keep the article and answers private.
+
+**v0.4.7 trial evidence.** The full Windows test suite passed with disposable Chromium profiles. It covered install and restart, both scripts, linked choices, the optional sentence, preview, practice, Undo, retaking, manual decisions and backup recovery. One automated run took 0.91 s for the quick path and 0.45 s for the scripted assessment, including the extra sentence. These measure automated clicks and dictionary loading, with a warm dictionary on the second path. Both readers’ timings, live sites, an in-place update and Firefox remain untested. The longer pronunciation fixture still flags 個 in 下個月.
+
+## Settings and activation
 
 Open **Settings** in the toolbar popup. Choose **Browser**, **Light** or **Dark** for extension screens. The theme follows the browser by default and leaves article colours alone. General settings also links to the assessment and backup tools. Use **Reading settings** for Pinyin and assistance.
 
@@ -79,13 +91,13 @@ Adaptive hides confirmed readings and keeps hints for the ones left blank. The e
 
 ## Practice and calibration
 
-Choose **Practice and adjust hints** in the assessment preview to try Adaptive before saving. You can also open **Practice** from the popup or **Skip and choose a level** during setup. When practising without an assessment, choose a script and starting level before marking readings. Saving a manual starting level leaves your previous assessment answers intact.
+The personalised preview doubles as a practice area. You can save immediately or try Adaptive before saving. You can also open **Practice** from the popup or **Skip and choose a level** during setup. When practising without an assessment, choose a script and starting level before marking readings. Saving a manual starting level leaves your previous assessment answers intact.
 
 Read the short passage and change **Adaptive assistance** to see how many of its 42 character positions get hints. Hover or focus a character for its pronunciation and the word’s meaning. Click to mark a visible reading Known or restore a hidden hint as Learning. Identical readings change together. **Undo** walks back your practice edits. **Try Hover only** demonstrates crowded text without changing your tab.
 
 If another assistance level would match at least two more of your distinct reading choices, Open Book suggests the closest level among the best matches. Ambiguous pronunciations do not drive suggestions. Choose the suggestion to try it. Your assessed starting level stays the same.
 
-**Save assessment** or **Save settings** applies the settings and explicit choices together. Practice never logs automatic checks or dictionary counts. **Back** discards the practice edits and returns to setup. **Cancel** or closing the popup discards the whole draft. If another tab changed progress, reopen practice to review the current profile.
+**Save assessment** or **Save settings** applies the settings and explicit choices together. Practice never logs automatic checks or dictionary counts. **Back** discards the practice edits and returns to setup. **Cancel** or closing the setup tab or practice popup discards the whole draft. If another tab changed progress, reopen practice to review the current profile.
 
 ## First article
 
