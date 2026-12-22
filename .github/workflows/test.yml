@@ -37,10 +37,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Install Playwright browsers and Chinese fonts
-        run: |
-          npx playwright install --with-deps --no-shell ${{ matrix.browsers }}
-          sudo apt-get install -y fonts-noto-cjk
+      - name: Install browser system dependencies
+        timeout-minutes: 5
+        run: npx playwright install-deps ${{ matrix.browsers }}
+      - name: Install Chinese fonts
+        timeout-minutes: 3
+        run: sudo apt-get install -y fonts-noto-cjk
+      - name: Download Playwright browsers
+        timeout-minutes: 5
+        run: npx playwright install --no-shell ${{ matrix.browsers }}
       - name: Run offline tests
         run: ${{ matrix.command }}
       - name: Save fixture screenshots and test reports on failure
