@@ -49,6 +49,8 @@ Each build must pass the existing test suite and add regression coverage for its
 
 ## Development workflow
 
+The [test workflow](../.github/workflows/test.yml) covers the Chromium extension and Firefox shared-code checks on pushes to main and pull requests. For v0.5.0, extend browser coverage to the packaged Firefox add-on, including permissions, activation, background lifecycle and migration through the actual import screen. Keep the manual signed-build and reader checks separate.
+
 Use the existing repository for source, tests, decisions and release notes. Start with TypeScript and evaluate WXT for packaging, Preact for extension screens, Vitest for logic and Playwright for supported browser scenarios. Check extension behaviour in the target browsers directly. Keep automated checks in GitHub Actions once the build exists.
 
 For 0.1, load a local [unpacked Chrome build](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world). For Firefox, test locally before requesting approval for [unlisted signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/). Keep the two readers' profiles separate. Cross-browser migration uses an exported copy. Live sync, mobile, image recognition, video, audio and optional AI remain future considerations.

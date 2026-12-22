@@ -3,6 +3,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc && node build.mjs",
+    "test:firefox": "npm run build && node tests/firefox.mjs",
     "test": "npm run build && node tests/learning.mjs && node tests/calibration.mjs && node tests/calibration-holdout.mjs && node tests/readings.mjs && node tests/language.mjs && node tests/quality.mjs && node tests/quality.mjs --holdout && node tests/quality.mjs --longer && node tests/run.mjs && node tests/wrapping.mjs && node tests/mvp.mjs"
   },
   "devDependencies": {

@@ -1,0 +1,56 @@
+name: Open Book tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chromium extension and regression suite
+            browsers: chromium
+            command: npm test
+          - name: Firefox migration and rendering
+            browsers: chromium firefox
+            command: npm run test:firefox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright browsers and Chinese fonts
+        run: |
+          npx playwright install --with-deps --no-shell ${{ matrix.browsers }}
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Run offline tests
+        run: ${{ matrix.command }}
+      - name: Save fixture screenshots and test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diagnostics-${{ strategy.job-index }}-${{ github.run_attempt }}
+          path: |
+            results/*.png
+            results/quality-*.json
+            results/language.json
+          if-no-files-found: ignore
+          retention-days: 7
