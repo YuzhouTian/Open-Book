@@ -1,3 +1,4 @@
+import {ReadingSettings} from './ReadingSettings'
 import {CorrectionEditor} from './CorrectionEditor'
 import {filterReadings,filters,readings,type Filter} from './readings'
 import {createRoot} from 'react-dom/client'
@@ -57,7 +58,8 @@ function Definition({reading}:{reading:string}){
 
 const library=new URLSearchParams(location.search).has('readings')
 const corrections=new URLSearchParams(location.search).has('corrections')
-const title=corrections?'Pronunciation corrections':library?'My readings':'Progress'
+const settings=new URLSearchParams(location.search).has('settings')
+const title=settings?'Reading settings':corrections?'Pronunciation corrections':library?'My readings':'Progress'
 document.title=title+' · Open Book'
 type Choice=Mark['state']
 
@@ -203,10 +205,11 @@ function Progress(){
 }
 createRoot(document.getElementById('root')!).render(<>
   <aside><strong>Open Book</strong><nav>
-    <a aria-current={!library&&!corrections?'page':undefined} href="progress.html">Progress</a>
+    <a aria-current={!settings&&!library&&!corrections?'page':undefined} href="progress.html">Progress</a>
     <a aria-current={library?'page':undefined} href="progress.html?readings">My readings</a>
     <a aria-current={corrections?'page':undefined} href="progress.html?corrections">Corrections</a>
+    <a aria-current={settings?'page':undefined} href="progress.html?settings">Reading settings</a>
     <a href="backup.html">Backup &amp; restore</a>
   </nav></aside>
-  {corrections?<CorrectionEditor/>:<Progress/>}
+  {settings?<ReadingSettings/>:corrections?<CorrectionEditor/>:<Progress/>}
 </>)

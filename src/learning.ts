@@ -1,3 +1,4 @@
+import {defaults,sameAppearance,validAppearance,type Appearance} from './appearance.ts'
 export const modes=['Adaptive','Full Pinyin','Hover only','Off'] as const
 export type Mode=typeof modes[number]
 import {assess,assistanceLevels,combined,coverage,estimates,levels,type Assistance,type Level,type Script} from './vocabulary.ts'
@@ -5,7 +6,7 @@ export type State='known'|'learning'|'restored'
 export type RecordItem={state?:State,assessment?:boolean,checks:number,partial:number}
 export type Daily={checks:Record<string,number>,net:number,lookups:number}
 export type Corrections=Record<string,(string|null)[]>
-export type Profile={level:Level,assistance?:Assistance,script?:Script,records:Record<string,RecordItem>,history:Record<string,Daily>,corrections?:Corrections}
+export type Profile={appearance?:Appearance,level:Level,assistance?:Assistance,script?:Script,records:Record<string,RecordItem>,history:Record<string,Daily>,corrections?:Corrections}
 export function validExpression(word:string){return typeof word==='string'&&/^\p{Script=Han}{1,16}$/u.test(word)}
 function validCorrection(word:string,choices:Corrections[string]){
   const chars=Array.from(word)
@@ -61,11 +62,22 @@ export type Mark={type:'mark',key:string,state:'known'|'learning'}
 export type Calibration={type:'calibrate',revision:number,script:Script,level:Level,assessment?:Assessment,assistance:Assistance,marks:Mark[]}
 export type Bulk={type:'bulk',keys:string[],state:Mark['state'],revision:number}
 type Correction={type:'correct',word:string,choices:Corrections[string]|null,revision:number}
-export type Action=Correction|Bulk|Calibration|{type:'assistance',assistance:Assistance}|Assessment|{type:'toggle',key:string}|Mark|{type:'undo'}|
+export type Action={type:'appearance',value:Appearance,previous:Appearance,assistance?:Assistance,previousAssistance?:Assistance}|Correction|Bulk|Calibration|{type:'assistance',assistance:Assistance}|Assessment|{type:'toggle',key:string}|Mark|{type:'undo'}|
  {type:'check',key:string}|{type:'level',level:Level}|{type:'lookupCount'}
 export function change(m:Model,a:Action,privateReading:boolean){
   const p=m.profile
   const day=()=>p.history[today()]??={checks:{},net:0,lookups:0}
+  if(a.type==='appearance'){
+    if(!validAppearance(a.value)||!validAppearance(a.previous)||
+       (a.assistance!==undefined&&!assistanceLevels.includes(a.assistance)))throw Error('Invalid reading settings')
+    if(!sameAppearance(p.appearance??defaults,a.previous)||
+       (a.assistance!==undefined&&a.previousAssistance!==(p.assistance??'Balanced')))
+      throw Error('Reading settings changed in another tab. Reload to review them.')
+    if(sameAppearance(a.value,defaults))delete p.appearance
+    else p.appearance=a.value
+    if(a.assistance!==undefined)p.assistance=a.assistance
+    return true
+  }
   if(a.type==='correct'){
     if(a.revision!==m.revision)throw Error('Progress changed. Review the latest corrections and try again.')
     if(!validExpression(a.word))throw Error('Invalid expression')
@@ -195,7 +207,8 @@ export function validate(data:unknown):Snapshot{
   requireValue(file.version===1);validDate(file.date)
   const p=file.profile
   requireValue(p&&(!Object.hasOwn(p,'script')||p.script==='Simplified'||p.script==='Traditional'))
-  fields(p,['level','records','history','script','assistance','corrections']);requireValue(levels.includes(p.level))
+  fields(p,['level','records','history','script','assistance','corrections','appearance']);requireValue(levels.includes(p.level))
+  requireValue(p.appearance===undefined||validAppearance(p.appearance))
   if(p.corrections!==undefined){
     mapRecord(p.corrections)
     for(const [word,choices] of Object.entries(p.corrections))requireValue(validCorrection(word,choices))

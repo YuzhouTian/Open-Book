@@ -1,3 +1,4 @@
+import {defaults,drawHints,hintColor,paintHint,sameAppearance,type Label} from './appearance'
 import {annotations} from './annotations'
 import type {HintToken as Token} from './lexicon'
 import {showCard} from './dictionary'
@@ -10,8 +11,7 @@ const attr='data-openbook-space-01'
 const eligible='p,blockquote,h1,h2,h3'
 const scrollMargin=300
 type Layer='page'|'viewport'
-const labelHeight=(h:number)=>Math.max(13,Math.min(23,h*.6))
-type Hit={ink?:{left:number,right:number,top:number},node:Text,offset:number,key:string,personal:boolean,certain:boolean,token:Token,x:number,y:number,w:number,h:number,label:string,hidden:boolean,layer?:Layer,color:string}
+type Hit=Label&{node:Text,offset:number,key:string,personal:boolean,certain:boolean,token:Token,layer?:Layer}
 function start(mode:Mode){
   const inlineMode=mode==='Adaptive'||mode==='Full Pinyin'
   const host=document.createElement('open-book-layer')
@@ -55,7 +55,11 @@ function start(mode:Mode){
     }catch{announce('Could not save. Refresh this tab and try again.')}
   }
   const style=document.createElement('style')
-  style.textContent='['+attr+']{line-height:2.35!important}'
+  let appearance=defaults
+  function setSpacing(){
+    style.textContent='['+attr+']{line-height:max(2.35em, calc(1.25em + '+(appearance.size+5)+'px))!important}'
+  }
+  setSpacing()
   const spaced=new Set<HTMLElement>()
   const texts=new Set<Text>()
   const abort=new AbortController()
@@ -82,9 +86,16 @@ function start(mode:Mode){
       const value=await request<View>('profile')
       if(abort.signal.aborted||value.revision<(view?.revision??-1))return
       if(value.rule.activation==='Off'){window.openBookTrial?.('Off');return}
+      const next=value.appearance??defaults
+      const appearanceChanged=!sameAppearance(appearance,next)
+      if(appearanceChanged){
+        if(next.size!==appearance.size)checkedWidth=0
+        appearance=next
+        setSpacing()
+      }
       view=value
       if(value.rule.private)cancelCheck()
-      if(mode!=='Full Pinyin'||hover) schedule()
+      if(appearanceChanged||mode!=='Full Pinyin'||hover)schedule()
     }catch{if(!abort.signal.aborted)window.openBookTrial?.('Off')}
   }
   function changed(msg:{type:string,correctionsChanged?:boolean}){
@@ -169,8 +180,8 @@ function start(mode:Mode){
   function labelAt(x:number,y:number){
     // Prefer actual lettering where a long syllable crosses a column edge.
     // Short syllables still get the full width of the character beneath.
-    return hits.find(a=>a.ink&&x>=a.ink.left&&x<=a.ink.right&&y>=a.ink.top&&y<a.y)
-      ??hits.find(a=>a.ink&&x>=a.x&&x<a.x+a.w&&y>=a.ink.top&&y<a.y)
+    return hits.find(a=>a.ink&&x>=a.ink.left&&x<=a.ink.right&&y>=a.ink.top&&y<a.ink.bottom)
+      ??hits.find(a=>a.ink&&x>=a.x&&x<a.x+a.w&&y>=a.ink.top&&y<a.ink.bottom)
   }
   function underPointer(){
     if(!pointer)return
@@ -259,7 +270,8 @@ function start(mode:Mode){
       if(s.visibility!=='visible'||s.writingMode!=='horizontal-tb')continue
       if(block && !blocks.has(block) && !block.hasAttribute(attr) && approved.get(block)){
         const bs=getComputedStyle(block)
-        if(!(parseFloat(bs.lineHeight)>2.35*parseFloat(bs.fontSize)))blocks.add(block)
+        const em=parseFloat(bs.fontSize)
+        if(!(parseFloat(bs.lineHeight)>Math.max(2.35*em,1.25*em+appearance.size+5)))blocks.add(block)
       }
       visible.push({t,el,block})
     }
@@ -294,20 +306,25 @@ function start(mode:Mode){
           const top=document.elementFromPoint(x+w/2,Math.min(innerHeight-1,y+h/2))
           if(!top||!(top===el||el.contains(top)))continue
         }
-        // Protect the top of the label from sticky headers. At a paragraph
-        // boundary the probe can instead hit ordinary padding in the previous
-        // block. In that case check the centre of the syllable as well.
-        const labelY=y-Math.max(14,Math.min(22,h*.55))
-        const above=layer&&labelY>=0&&labelY<innerHeight?document.elementFromPoint(x+w/2,labelY):null
-        let clear=above?(above.contains(el)||el.contains(above)):layer==='page'&&!onScreen
-        if(!clear&&above&&block&&labelY<block.getBoundingClientRect().top&&inFlow(above)){
-          const centre=document.elementFromPoint(x+w/2,y-labelHeight(h)/2)
-          clear=!!centre&&(centre.contains(el)||el.contains(centre))
+        // Probe the chosen side for sticky headers or footers. At a paragraph
+        // edge, normal padding can belong to an adjacent in-flow block.
+        const above=appearance.position==='above'
+        const edge=above?y:y+h
+        const distance=(appearance.size+4)*(above?-1:1)
+        const labelY=edge+distance
+        const probe=layer&&labelY>=0&&labelY<innerHeight?document.elementFromPoint(x+w/2,labelY):null
+        let clear=probe?(probe.contains(el)||el.contains(probe)):layer==='page'&&!onScreen
+        if(!clear&&probe&&block&&inFlow(probe)){
+          const rect=block.getBoundingClientRect()
+          if(above?labelY<rect.top:labelY>rect.bottom){
+            const centre=document.elementFromPoint(x+w/2,edge+distance/2)
+            clear=!!centre&&(centre.contains(el)||el.contains(centre))
+          }
         }
         const state=view?status(view,key):'unassessed'
         const hidden=mode==='Adaptive'&&hidesHint(state,certain)
         const visibleLayer=clear?layer:undefined
-        if(onScreen||visibleLayer)hits.push({node:t,offset:i,key,personal:annotation.personal,certain,x,y,w,h,token,label,hidden,layer:visibleLayer,color:s.color})
+        if(onScreen||visibleLayer)hits.push({node:t,offset:i,key,personal:annotation.personal,certain,x,y,w,h,token,label,hidden,layer:visibleLayer,color:hintColor(appearance,s.color)})
       }
     }
     card.style.pointerEvents='auto'
@@ -344,47 +361,12 @@ function start(mode:Mode){
     drawLabels(ctx,'page')
   }
   function drawLabels(ctx:CanvasRenderingContext2D,layer:Layer){
-    // Use a naturally narrow face and share the available space between
-    // neighbours. Keep the label close to its character even beside a gap.
-    const labels=hits.filter(a=>a.layer===layer&&a.label).map(a=>{
-      const size=Math.max(11,Math.min(20,Math.round(a.h*.52)))
-      const font=size+'px "Arial Narrow", Arial, sans-serif'
-      ctx.font=font
-      const mid=a.x+a.w/2
-      return {a,mid,font,width:ctx.measureText(a.label).width,
-        left:Math.max(0,mid-a.w),right:Math.min(innerWidth,mid+a.w)}
-    }).sort((u,v)=>u.mid-v.mid)
-    for(let i=0;i<labels.length;i++){
-      const u=labels[i]
-      for(let j=i+1;j<labels.length;j++){
-        const v=labels[j],gap=v.mid-u.mid
-        if(gap>u.a.w+20)break
-        if(Math.abs(u.a.y-v.a.y)>Math.min(u.a.h,v.a.h)*.55)continue
-        const edge=u.mid+gap*u.width/(u.width+v.width)
-        u.right=Math.min(u.right,edge-1)
-        v.left=Math.max(v.left,edge+1)
-      }
-    }
-    for(const {a,mid,font,width,left,right} of labels){
-      const shift=a.w*.18
-      const fit=Math.min(width,right-left,2*(mid+shift-left),2*(right-mid+shift))
-      if(fit<1)continue
-      const x=Math.max(left+fit/2,Math.min(mid,right-fit/2))
-      ctx.fillStyle=a.color
-      ctx.font=font
-      a.ink={left:x-fit/2,right:x+fit/2,top:a.y-labelHeight(a.h)}
-      if(!a.hidden)ctx.fillText(a.label,x,a.y-2,fit)
-    }
+    drawHints(ctx,hits.filter(a=>a.layer===layer&&a.label),appearance,innerWidth)
   }
   function paint(){
     const ctx=clearCanvas(viewportCanvas,innerWidth,innerHeight)
     if(inlineMode)drawLabels(ctx,'viewport')
-    if(hover?.hidden&&hover.ink){
-      const {left,right}=hover.ink
-      ctx.font=Math.max(11,Math.min(20,Math.round(hover.h*.52)))+'px "Arial Narrow", Arial, sans-serif'
-      ctx.fillStyle=hover.color
-      ctx.fillText(hover.label,(left+right)/2,hover.y-2,right-left)
-    }
+    if(hover?.hidden&&hover.ink)paintHint(ctx,hover,appearance)
     card.style.display='none'
     if(tracked!==hover?.token){
       clearTimeout(timer)
@@ -423,8 +405,8 @@ function start(mode:Mode){
       card.style.left='0px'
       const x=Math.min(innerWidth-card.offsetWidth-10,hover.x+hover.w/2-card.offsetWidth/2)
       card.style.left=Math.max(8,x)+'px'
-      const y=(hover.ink?.top??hover.y)-card.offsetHeight-4
-      card.style.top=Math.max(0,y>0?y:Math.min(innerHeight-card.offsetHeight,hover.y+hover.h+3))+'px'
+      const y=Math.min(hover.ink?.top??hover.y,hover.y)-card.offsetHeight-4
+      card.style.top=Math.max(0,y>0?y:Math.min(innerHeight-card.offsetHeight,Math.max(hover.y+hover.h,hover.ink?.bottom??0)+3))+'px'
     }else if(hover&&hover.label&&!hover.ink){
       const x=Math.max(38,Math.min(innerWidth-38,hover.x+hover.w/2))
       const y=hover.y>40?hover.y-38:hover.y+hover.h+3

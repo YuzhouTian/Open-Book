@@ -1,4 +1,4 @@
-# Open Book 0.4.4 · Chrome reading trial
+# Open Book 0.4.5 · Chrome reading trial
 
 The [original project brief](PLANNING.md), [technical design](docs/technical-design.md), [roadmap](docs/development-roadmap.md), [UX specification](docs/ux-design.md) and [acceptance checklist](docs/acceptance-checklist.md) preserve the planning history. This README describes the current Chrome build.
 
@@ -6,7 +6,19 @@ For a fresh checkout, follow [Development](#development) to build the extension 
 
 Use the **dist** folder in this Desktop project. If you already loaded it, open `chrome://extensions`, reload Open Book, then refresh the page you want to read. For a new profile, enable Developer mode and use Load unpacked → dist. Keep the folder in place. Use a separate Chrome profile for each reader.
 
-## New in 0.4.4 · Pronunciation corrections
+## New in 0.4.5 · Pinyin appearance
+
+Choose **Reading settings** in the popup or dashboard. Adjust inline Pinyin size (8–18 px), colour, opacity (20–100%) and position above or below the characters. The default is 10 px, automatic grey, 100% opacity, above. **Auto grey** uses a lighter grey alongside light page text. A custom colour stays fixed, so check its contrast on both backgrounds.
+
+Switch the sample between **Full Pinyin** and **Adaptive** and try **Dark page**. These switches affect only the preview. **Adaptive assistance** adjusts which estimates are active. **Save settings** applies your choices to open readers and future pages. **Discard changes** returns to the saved settings. **Reset appearance** previews the default typography and leaves assistance alone. The popup’s **Pinyin size** selector saves immediately.
+
+In an article, click a visible syllable above or below to change recognition. Hover in the same position to reveal a hidden syllable. Crowded hints shrink to 8 px and use hover when they still cannot fit. Floating labels and dictionary cards keep their own typography. Older backups use the defaults. Backups containing custom appearance settings require v0.4.5 or later.
+
+**Live layout check.** Run `node tests/appearance-live.mjs` to repeat the public Chromium test. On the sampled [Wikipedia article](https://zh.wikipedia.org/zh-hans/人工智能), the pixel probe detected inline hints at 104 of 107 character positions above (10 px) and 95 below (14 px) at 100% zoom. At 125% it found 105 above and 97 below. On [Wikisource](https://zh.wikisource.org/wiki/背影), it found 116 of 116 in all four cases. Off restored the sampled paragraph dimensions and removed the layer and spacing markers. These probes measure nearby ink, not pronunciation accuracy.
+
+**v0.4.5 trial evidence.** The full Windows test suite passed, including offline Chromium checks for preview, dark backgrounds, colour and opacity, below-text clicks, stale settings, Off, restart and restore. The longer pronunciation sample still flags 個 in 下個月. Firefox and personal profiles remain untested.
+
+## Pronunciation corrections
 
 Open **Corrections** in the popup or Progress sidebar. Enter 1–16 consecutive Chinese characters and choose **Review readings**. Select a pronunciation for each character you want to change. Leave the others on **Auto**. Choose **Save correction** to apply it in open readers. Use **Edit** or **Remove** in the saved list to change it later.
 
@@ -17,7 +29,7 @@ For a quick test, open a page containing 好学 and 好學 in Full Pinyin. Enter
 - Adaptive uses the corrected pronunciation to look up recognition. Predictable tone changes still apply to the display. Saving or removing a correction leaves recognition, check history and learning Undo intact.
 - Saved expressions and choices live in the local profile and unencrypted JSON backups. Restoring an older backup without corrections clears the current list. Earlier extension versions may reject backups containing corrections. No new permissions are required.
 
-**Trial evidence.** The full v0.4.4 test suite passed on Windows. Tests covered both spellings of 好学, overlapping expressions, stale edits, removal, restart, restored profiles and live Adaptive and Full Pinyin hints in offline Chromium. The longer language sample still flags 個 in 下個月. Firefox, live sites and personal profiles were not tested for this build.
+**v0.4.4 trial evidence.** The full v0.4.4 test suite passed on Windows. Tests covered both spellings of 好学, overlapping expressions, stale edits, removal, restart, restored profiles and live Adaptive and Full Pinyin hints in offline Chromium. The longer language sample still flags 個 in 下個月. Firefox, live sites and personal profiles were not tested for that build.
 
 ## My readings
 
@@ -63,7 +75,7 @@ If another assistance level would match at least two more of your distinct readi
 ## First article
 
 1. Turn **Open Book** on in the toolbar popup. Open a Chinese article and Adaptive will start automatically. Starter is the default if you skip the assessment. Choose another rough level at any time.
-2. Click a Pinyin syllable to toggle that character’s reading between Known and Learning. To bring back a hidden hint in Adaptive, hover above the character and click the revealed syllable. You can also hover over a character or its Pinyin. On the word card, check the selected character, then click **Known** or **Learning**. You can also press **Shift+K** or **Shift+L** while pointing at the character or its Pinyin. A confirmation shows which reading was saved. In Adaptive, Known hides that reading and Learning keeps its hint. Full Pinyin keeps all hints visible and Hover only keeps them hidden until you point. Escape closes the card. The popup can undo the latest deliberate change, including the previous partial check count.
+2. Click a Pinyin syllable to toggle that character’s reading between Known and Learning. To bring back a hidden hint in Adaptive, hover where the hint would appear above or below the character and click the revealed syllable. You can also hover over a character or its Pinyin. On the word card, check the selected character, then click **Known** or **Learning**. You can also press **Shift+K** or **Shift+L** while pointing at the character or its Pinyin. A confirmation shows which reading was saved. In Adaptive, Known hides that reading and Learning keeps its hint. Full Pinyin keeps all hints visible and Hover only keeps them hidden until you point. Escape closes the card. The popup can undo the latest deliberate change, including the previous partial check count.
 3. **Full Pinyin** shows all available readings where spacing permits. **Hover only** leaves page spacing alone. **Off** removes the layer and spacing from this tab. Wikipedia paragraphs can rewrap beside infoboxes. Constrained areas use hover.
 4. Look up 银行, 行, or 我得去医院 in the popup. Press Enter to record a dictionary lookup count. The query itself is never stored.
 

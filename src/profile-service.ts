@@ -22,7 +22,7 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
   if(req.type==='profile')return transact(m=>{
     const {level,records,script}=m.profile
     const rule=m.sites[site]??standard
-    return {value:{level,records,script,assistance:m.profile.assistance??'Balanced',rule,revision:m.revision,undo:undoLabel(m),counts:totals(m.profile)}}
+    return {value:{level,records,script,appearance:m.profile.appearance,assistance:m.profile.assistance??'Balanced',rule,revision:m.revision,undo:undoLabel(m),counts:totals(m.profile)}}
   })
   if(req.type==='corrections')return transact(m=>({value:{corrections:m.profile.corrections,revision:m.revision}}))
   if(req.type==='progress')return transact(m=>({value:{profile:m.profile,revision:m.revision,undo:undoLabel(m)}}))
@@ -49,7 +49,7 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
   return write
 }
 chrome.runtime.onMessage.addListener((req:Request,sender,respond)=>{
-  if(!['corrections','correct','bulk','progress','profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
+  if(!['appearance','corrections','correct','bulk','progress','profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
   processRequest(req,sender).then(value=>respond({value})).catch(e=>respond({error:e.message||'Could not update Open Book'}))
   return true
 })

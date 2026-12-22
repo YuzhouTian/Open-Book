@@ -1,6 +1,6 @@
 {
   "manifest_version": 3, "name": "Open Book",
-  "version": "0.4.4", "description": "Read Chinese with adaptive Pinyin, an offline dictionary and local learning.",
+  "version": "0.4.5", "description": "Read Chinese with adaptive Pinyin, an offline dictionary and local learning.",
   "action": {"default_popup": "popup.html", "default_title":"Open Book"},
   "background": {"service_worker":"worker.js"}, "permissions": ["activeTab","scripting","storage"],
   "content_scripts": [{"matches":["http://*/*","https://*/*"],"js":["reader.js"],"run_at":"document_idle"}],

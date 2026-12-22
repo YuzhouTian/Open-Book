@@ -1,3 +1,4 @@
+import {defaults,sizes} from './appearance'
 import {createRoot} from 'react-dom/client'
 import {Practice} from './PracticePanel'
 import {useEffect,useState} from 'react'
@@ -133,6 +134,7 @@ function Popup(){
   if(setup==='assessment'&&view)return <Assessment view={view} close={close}/>
   if(setup==='practice'&&view)return <Practice view={view} script={view.script??'Simplified'} close={close}/>
   const searching=!!word.trim()
+  const appearance=view?.appearance??defaults
   return <main className={searching?'searching':''}><header><h1>Open Book</h1>
     <button role="switch" aria-label="Open Book on all sites" aria-checked={enabled} disabled={busy}
       onClick={()=>void master(!enabled)}>{enabled?'On':'Off'}</button></header>
@@ -158,6 +160,10 @@ function Popup(){
           <select id="assistance" value={view.assistance} onChange={e=>void update('assistance',{assistance:e.target.value})}>
             {assistanceLevels.map(name=><option key={name}>{name}</option>)}
           </select></div>
+        <div className="row"><a className="link" href="progress.html?settings" target="_blank" rel="noopener">Reading settings</a>
+          <label>Pinyin size <select value={appearance.size} onChange={e=>void update('appearance',{previous:appearance,value:{...appearance,size:+e.target.value}})}>
+            {sizes.map(n=><option key={n} value={n}>{n} px</option>)}
+          </select></label></div>
         <div aria-live="polite">{view.counts.active} active estimates · {view.counts.checks} checks</div>
         <details><summary>How assistance works</summary>
           <p>Each script has 4,000 readings ranked by subtitle frequency. {view.script?'Using '+view.script+'.':'Both scripts count until you take the assessment.'} These counts don’t measure total vocabulary.</p>

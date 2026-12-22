@@ -60,6 +60,13 @@ async function hover(p,ms){
  await p.waitForTimeout(ms)
 }
 async function leave(p){await p.mouse.move(5,5);await p.waitForTimeout(160)}
+const {appearanceTest}=await import('./appearance.mjs')
+const appearanceDir=path.join(tmp,'appearance')
+const appearance=await launch(appearanceDir)
+try{await appearanceTest(appearance)}finally{await appearance.ctx.close()}
+const reopened=await launch(appearanceDir)
+try{assert.equal((await reopened.profile()).appearance.position,'below')}finally{await reopened.ctx.close()}
+if(process.argv.includes('--appearance'))process.exit(0)
 const {editorTest,persistedTest}=await import('./corrections.mjs')
 const correctionDir=path.join(tmp,'corrections')
 const editor=await launch(correctionDir)
