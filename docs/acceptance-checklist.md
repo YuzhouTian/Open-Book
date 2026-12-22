@@ -55,6 +55,6 @@ Apply these checks at the relevant [roadmap milestones](development-roadmap.md).
 - [ ] **0.2** Record language dataset licences, segmentation errors, unresolved readings, coverage and accuracy on reviewed passages. Compare cold and warm rendering time. Repeat with the network disconnected on a loaded page.
 - [ ] **0.3** Confirm site exclusions, separate grants, private reading and restart persistence. A manual decision updates other tabs without unpausing them. Test the article with both readers.
 - [ ] **0.3** Reject invalid and unsupported backups without losing data. Cancel an import, interrupt a restore and verify that the original profile survives. Confirm domains are excluded by default.
-- [ ] **0.4** Transfer a Chrome backup to Firefox. Compare counts, states and history. Confirm browser permissions and consent do not transfer. Verify retention after restart on a persistent build.
-- [ ] **0.5** Test linked assessment duplicates, uncertain bands, reading corrections, chart dates, partial counters, all reset scopes and upgrade recovery on disposable profiles.
+- [ ] **0.5.0** Transfer a Chrome backup to Firefox. Compare counts, states and history. Confirm browser permissions and consent do not transfer. Verify retention after restart on a persistent build.
+- [ ] **0.4.3–0.4.8** Test linked assessment duplicates, uncertain bands, reading corrections, chart dates, partial counters, all reset scopes and upgrade recovery on disposable profiles.
 - [ ] **1.0** Repeat the complete checklist in both browsers. Record unresolved limitations and verify that early builds send no reporting traffic. Before enabling future reporting, inspect outgoing fields, opt-outs, private-site suppression and consent behaviour.
