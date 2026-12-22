@@ -1,3 +1,4 @@
+import {CorrectionEditor} from './CorrectionEditor'
 import {filterReadings,filters,readings,type Filter} from './readings'
 import {createRoot} from 'react-dom/client'
 import {useEffect,useMemo,useRef,useState} from 'react'
@@ -55,7 +56,8 @@ function Definition({reading}:{reading:string}){
 
 
 const library=new URLSearchParams(location.search).has('readings')
-const title=library?'My readings':'Progress'
+const corrections=new URLSearchParams(location.search).has('corrections')
+const title=corrections?'Pronunciation corrections':library?'My readings':'Progress'
 document.title=title+' · Open Book'
 type Choice=Mark['state']
 
@@ -124,10 +126,6 @@ function Progress(){
     dialog.current?.showModal()
   }
   return <>
-    <aside><strong>Open Book</strong><nav>
-      <a aria-current={!library?'page':undefined} href="progress.html">Progress</a>
-      <a aria-current={library?'page':undefined} href="progress.html?readings">My readings</a>
-      <a href="backup.html">Backup &amp; restore</a></nav></aside>
     <main>
       <header><h1>{title}</h1><small>On this device</small></header>
       {!library&&<>
@@ -203,4 +201,12 @@ function Progress(){
     </main>
   </>
 }
-createRoot(document.getElementById('root')!).render(<Progress/>)
+createRoot(document.getElementById('root')!).render(<>
+  <aside><strong>Open Book</strong><nav>
+    <a aria-current={!library&&!corrections?'page':undefined} href="progress.html">Progress</a>
+    <a aria-current={library?'page':undefined} href="progress.html?readings">My readings</a>
+    <a aria-current={corrections?'page':undefined} href="progress.html?corrections">Corrections</a>
+    <a href="backup.html">Backup &amp; restore</a>
+  </nav></aside>
+  {corrections?<CorrectionEditor/>:<Progress/>}
+</>)

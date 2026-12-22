@@ -1,4 +1,4 @@
-# Open Book 0.4.3 · Chrome reading trial
+# Open Book 0.4.4 · Chrome reading trial
 
 The [original project brief](PLANNING.md), [technical design](docs/technical-design.md), [roadmap](docs/development-roadmap.md), [UX specification](docs/ux-design.md) and [acceptance checklist](docs/acceptance-checklist.md) preserve the planning history. This README describes the current Chrome build.
 
@@ -6,7 +6,20 @@ For a fresh checkout, follow [Development](#development) to build the extension 
 
 Use the **dist** folder in this Desktop project. If you already loaded it, open `chrome://extensions`, reload Open Book, then refresh the page you want to read. For a new profile, enable Developer mode and use Load unpacked → dist. Keep the folder in place. Use a separate Chrome profile for each reader.
 
-## New in 0.4.3 · My readings
+## New in 0.4.4 · Pronunciation corrections
+
+Open **Corrections** in the popup or Progress sidebar. Enter 1–16 consecutive Chinese characters and choose **Review readings**. Select a pronunciation for each character you want to change. Leave the others on **Auto**. Choose **Save correction** to apply it in open readers. Use **Edit** or **Remove** in the saved list to change it later.
+
+For a quick test, open a page containing 好学 and 好學 in Full Pinyin. Enter 好学, choose **hào** for 好 and leave 学 automatic. The first expression should show hào xué. The Traditional spelling keeps its own reading. Hover over 好 to see the **Personal** label. Remove the correction to return to the automatic reading.
+
+- The reader matches the exact spelling within a continuous run of Chinese characters. A single character matches only a standalone word. Use a longer expression to narrow the context. If several expressions specify a reading at the same position, the longest wins.
+- Choices come from the offline dictionary and the automatic reading. There is no free-text Pinyin entry. A combination without a matching word definition is labelled in the hover card. The popup dictionary still shows its original entries.
+- Adaptive uses the corrected pronunciation to look up recognition. Predictable tone changes still apply to the display. Saving or removing a correction leaves recognition, check history and learning Undo intact.
+- Saved expressions and choices live in the local profile and unencrypted JSON backups. Restoring an older backup without corrections clears the current list. Earlier extension versions may reject backups containing corrections. No new permissions are required.
+
+**Trial evidence.** The full v0.4.4 test suite passed on Windows. Tests covered both spellings of 好学, overlapping expressions, stale edits, removal, restart, restored profiles and live Adaptive and Full Pinyin hints in offline Chromium. The longer language sample still flags 個 in 下個月. Firefox, live sites and personal profiles were not tested for this build.
+
+## My readings
 
 Open **My readings** from the popup or the Progress sidebar. The list contains readings you have marked, assessed or checked, plus active estimates. Use the popup dictionary to find words outside this list.
 
@@ -19,7 +32,7 @@ Open **My readings** from the popup or the Progress sidebar. The list contains r
 
 To try it, select two estimates, mark them Learning and check that both hints appear in an open Adaptive article containing those readings. Undo once to restore both estimates.
 
-**Trial evidence.** The full `npm test` suite passed on Windows. Offline Chromium fixtures covered cancellation, conflicting edits, article updates, narrow layout and group Undo after restart. The longer pronunciation sample still reports 個 in 下個月 as ge where the fixture expects gè. Live sites, Firefox and the two readers’ personal profiles were not tested for this build.
+**v0.4.3 trial evidence.** The full `npm test` suite passed on Windows. Offline Chromium fixtures covered cancellation, conflicting edits, article updates, narrow layout and group Undo after restart.
 
 ## Progress
 

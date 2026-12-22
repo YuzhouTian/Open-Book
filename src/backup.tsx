@@ -38,13 +38,14 @@ function Backup(){
  const counts=preview&&totals(preview.data.profile)
  return <main><small>OPEN BOOK / LOCAL PROFILE</small><h1>Back up your reading</h1>
  <section><h2>Save this profile</h2>
- <p>The JSON file is unencrypted. It includes your reading choices, level, assistance and daily activity. Keep it somewhere private.</p>
+ <p>The JSON file is unencrypted. It includes your reading choices, saved expressions and pronunciation corrections, level, assistance and daily activity. Keep it somewhere private.</p>
  <label><input type="checkbox" checked={include} onChange={e=>setInclude(e.target.checked)}/> Include site names, preferences and private rules</label>
  <button onClick={save}>Download current backup</button></section>
- <section><h2>Restore a backup</h2><p>Download your current profile first. Restoring replaces learning data and clears Undo. Browser permissions and open tab modes stay unchanged.</p>
+ <section><h2>Restore a backup</h2><p>Download your current profile first. Restoring replaces corrections and learning data and clears Undo. Browser permissions and open tab modes stay unchanged.</p>
  <input aria-label="Choose backup" type="file" accept="application/json,.json" disabled={busy} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void load(file)}}/>
  {preview&&counts&&<aside><strong>{preview.data.date} · {preview.data.profile.level} · {preview.data.profile.assistance??'Balanced'}</strong>
  <p>{counts.known} known · {counts.estimated} estimated at baseline · {counts.checks} checks · {Object.keys(preview.data.profile.history).length} {Object.keys(preview.data.profile.history).length===1?'day':'days'} of history</p>
+ <p>Saved corrections · {Object.keys(preview.data.profile.corrections??{}).length}</p>
  <p>{preview.data.sites?'Replaces site settings with '+Object.keys(preview.data.sites).length+' rules.':'Keeps your current site settings.'}</p>
  <label><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/> I understand this replaces my current progress.</label>
  <button className="danger" disabled={!confirm||busy} onClick={restore}>Replace my profile</button></aside>}

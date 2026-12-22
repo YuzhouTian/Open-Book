@@ -11,7 +11,7 @@ const eligible='p,blockquote,h1,h2,h3'
 const scrollMargin=300
 type Layer='page'|'viewport'
 const labelHeight=(h:number)=>Math.max(13,Math.min(23,h*.6))
-type Hit={ink?:{left:number,right:number,top:number},node:Text,offset:number,key:string,certain:boolean,token:Token,x:number,y:number,w:number,h:number,label:string,hidden:boolean,layer?:Layer,color:string}
+type Hit={ink?:{left:number,right:number,top:number},node:Text,offset:number,key:string,personal:boolean,certain:boolean,token:Token,x:number,y:number,w:number,h:number,label:string,hidden:boolean,layer?:Layer,color:string}
 function start(mode:Mode){
   const inlineMode=mode==='Adaptive'||mode==='Full Pinyin'
   const host=document.createElement('open-book-layer')
@@ -87,7 +87,15 @@ function start(mode:Mode){
       if(mode!=='Full Pinyin'||hover) schedule()
     }catch{if(!abort.signal.aborted)window.openBookTrial?.('Off')}
   }
-  function changed(msg:{type:string}){if(msg.type==='profileChanged')void refresh()}
+  function changed(msg:{type:string,correctionsChanged?:boolean}){
+    if(msg.type!=='profileChanged')return
+    if(msg.correctionsChanged){
+      cancelCheck()
+      resolve.invalidate()
+      schedule()
+    }
+    void refresh()
+  }
   const observer=new MutationObserver(records=>{
     for(const record of records){
       if(record.type==='childList') record.addedNodes.forEach(scan)
@@ -299,7 +307,7 @@ function start(mode:Mode){
         const state=view?status(view,key):'unassessed'
         const hidden=mode==='Adaptive'&&hidesHint(state,certain)
         const visibleLayer=clear?layer:undefined
-        if(onScreen||visibleLayer)hits.push({node:t,offset:i,key,certain,x,y,w,h,token,label,hidden,layer:visibleLayer,color:s.color})
+        if(onScreen||visibleLayer)hits.push({node:t,offset:i,key,personal:annotation.personal,certain,x,y,w,h,token,label,hidden,layer:visibleLayer,color:s.color})
       }
     }
     card.style.pointerEvents='auto'
@@ -393,7 +401,7 @@ function start(mode:Mode){
         const state=status(view,hover.key)
         const reason=state==='estimated'&&!hover.certain?'ambiguous':state
         const key=hover.key
-        info.textContent=key+' · '+reason
+        info.textContent=key+' · '+reason+(hover.personal?' · Personal':'')
         const actions=document.createElement('div')
         actions.style.cssText='display:flex;gap:7px;margin-top:7px'
         for(const choice of ['known','learning'] as const){

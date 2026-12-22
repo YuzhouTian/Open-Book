@@ -1,6 +1,7 @@
 // CC-CEDICT v1. Keep the original scripts and never guess a reading for an unknown.
 export type Entry={reading:string,meaning:string,senses:string[],notes:string[],forms:string[],taiwan?:string}
-export type Token={start:number,word:string,labels:string[],entries:Entry[],kind:'word'|'character'|'unknown'}
+import type {Corrections} from './learning.ts'
+export type Token={start:number,word:string,labels:string[],entries:Entry[],kind:'word'|'character'|'unknown',corrected?:boolean[]}
 export type HintEntry=Pick<Entry,'reading'|'senses'|'notes'|'taiwan'>
 export type HintToken=Omit<Token,'entries'>&{entries:HintEntry[]}
 const vowels:Record<string,string>={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù',ü:'ǖǘǚǜ'}
@@ -83,6 +84,23 @@ function clean(s:string){
     .replace(/\(Tw\)/g,'(Taiwan)').replace(/\bsb\b/g,'someone').replace(/\bsth\b/g,'something')
     .replace(/ +/g,' ').trim()
 }
+// Match the saved spelling within one Han run. Use UTF-16 offsets like the DOM.
+// A longer expression wins only where it explicitly sets a syllable.
+function overrides(run:string,corrections:Corrections){
+  const hits=new Map<number,{py:string,length:number}>()
+  for(const [word,choices] of Object.entries(corrections)){
+    if(choices.length===1)continue
+    for(let at=run.indexOf(word);at>=0;at=run.indexOf(word,at+1)){
+      let offset=at
+      for(const [i,ch] of Array.from(word).entries()){
+        const py=choices[i]
+        if(py&&(hits.get(offset)?.length??0)<choices.length)hits.set(offset,{py,length:choices.length})
+        offset+=ch.length
+      }
+    }
+  }
+  return hits
+}
 export function createLexicon(data:string){
   const index=new Map<string,string[]>()
   let longest=1
@@ -147,11 +165,12 @@ export function createLexicon(data:string){
     return [...results.values()]
   }
 
-  function analyze(text:string){
+  function analyze(text:string,corrections?:Corrections){
     const tokens:Token[]=[]
     for(const m of text.matchAll(/\p{Script=Han}+/gu)){
       const run=m[0]
       const next=boundaries(run,index,longest)
+      const fixes=corrections&&overrides(run,corrections)
       for(let i=0;i<run.length;){
         const first=String.fromCodePoint(run.codePointAt(i)!)
         const word=run.slice(i,next[i])
@@ -160,13 +179,32 @@ export function createLexicon(data:string){
           const chosen=contextual(word,run.slice(Math.max(0,i-8),i),run.slice(next[i],next[i]+8))
           if(chosen)entries.sort((a,b)=>Number(b.reading===chosen)-Number(a.reading===chosen))
         }
+        let corrected:boolean[]|undefined
+        if(fixes){
+          let offset=i
+          const base=entries[0]?.reading.split(' ')??[]
+          const mask:boolean[]=[]
+          const chosen=Array.from(word,(ch,j)=>{
+            const py=fixes.get(offset)?.py??(word===first?corrections?.[word]?.[0]:null)
+            offset+=ch.length
+            mask.push(!!py)
+            return py??base[j]
+          })
+          if(mask.some(Boolean)&&chosen.every(Boolean)){
+            corrected=mask
+            const reading=chosen.join(' ')
+            const match=entries.findIndex(e=>e.reading===reading)
+            if(match>=0)entries.unshift(...entries.splice(match,1))
+            else entries.unshift({reading,forms:[word],meaning:'',senses:[],notes:['No matching dictionary entry for this pronunciation.']})
+          }
+        }
         const labels=entries[0]?.reading.split(' ')??[]
         if(labels.length!==Array.from(word).length||labels.some(s=>!/^[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+$/u.test(s)))labels.length=0
         if(labels.at(-1)==='r'&&labels.length>1){
           labels[labels.length-2]+='r'
           labels[labels.length-1]=''
         }
-        tokens.push({start:m.index!+i,word,labels,entries:entries.slice(0,4),kind:!entries.length?'unknown':word===first?'character':'word'})
+        tokens.push({start:m.index!+i,word,labels,entries:entries.slice(0,4),kind:!entries.length?'unknown':word===first?'character':'word',...(corrected?{corrected}:{})})
         i+=word.length
       }
     }

@@ -1,13 +1,15 @@
 import type {HintToken as Token} from './lexicon'
 declare const chrome:{runtime:{sendMessage:(msg:object)=>Promise<Token[][]|null>}}
-type Annotation={token:Token,key:string,certain:boolean,label:string,length:number}
+type Annotation={token:Token,key:string,personal:boolean,certain:boolean,label:string,length:number}
 export function annotation(token:Token,ch:string,index:number):Annotation{
   const base=token.entries[0]?.reading.split(' ')[index]
-  const certain=!!base&&!!token.labels[index]&&token.entries.every(e=>e.reading.split(' ')[index]===base)
-  return {token,key:base?ch+' '+base:'',certain,label:token.labels[index]??'',length:ch.length}
+  const personal=!!token.corrected?.[index]
+  const certain=!!base&&!!token.labels[index]&&(personal||token.entries.every(e=>e.reading.split(' ')[index]===base))
+  return {token,personal,key:base?ch+' '+base:'',certain,label:token.labels[index]??'',length:ch.length}
 }
 type Segment={node:Text,start:number,end:number}
 export function annotations(refresh:()=>void,signal:AbortSignal){
+  let generation=0
   const cache=new Map<string,Token[]|null>()
   const pending=new Set<string>()
   // Only Han runs are sent to the extension's local service worker.
@@ -58,19 +60,20 @@ export function annotations(refresh:()=>void,signal:AbortSignal){
     // Drop page fragments once they leave the working area.
     for(const key of cache.keys())if(!active.has(key))cache.delete(key)
     if(pending.size){
+      const batch=generation
       const texts=[...pending]
       pending.clear()
       texts.forEach(s=>cache.set(s,null))
       chrome.runtime.sendMessage({type:'analyze',texts}).then(rows=>{
-        if(signal.aborted)return
+        if(signal.aborted||batch!==generation)return
         if(!rows)throw Error('Dictionary unavailable')
         texts.forEach((s,i)=>{if(cache.has(s))cache.set(s,rows[i])})
         refresh()
-      }).catch(()=>{if(!signal.aborted)window.openBookTrial?.('Off')})
+      }).catch(()=>{if(!signal.aborted&&batch===generation)window.openBookTrial?.('Off')})
     }
     return result
   }
-  return resolve
+  return Object.assign(resolve,{invalidate(){generation++;cache.clear();pending.clear()}})
 }
 
 

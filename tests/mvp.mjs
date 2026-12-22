@@ -60,6 +60,13 @@ async function hover(p,ms){
  await p.waitForTimeout(ms)
 }
 async function leave(p){await p.mouse.move(5,5);await p.waitForTimeout(160)}
+const {editorTest,persistedTest}=await import('./corrections.mjs')
+const correctionDir=path.join(tmp,'corrections')
+const editor=await launch(correctionDir)
+try{await editorTest(editor,ink)}finally{await editor.ctx.close()}
+const persisted=await launch(correctionDir)
+try{await persistedTest(persisted)}finally{await persisted.ctx.close()}
+if(process.argv.includes('--corrections'))process.exit(0)
 const {libraryTest,restartTest}=await import('./library.mjs')
 const libraryDir=path.join(tmp,'library')
 const library=await launch(libraryDir)

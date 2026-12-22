@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createLexicon} from '../src/lexicon.ts'
+import {annotation} from '../src/annotations.ts'
+import {initial,change,status,today,validate} from '../src/learning.ts'
+
+const dict=createLexicon(readFileSync('dist/cedict.txt','utf8'))
+const m=initial()
+const act=a=>change(m,a,false)
+act({type:'mark',key:'好 hào',state:'known'})
+act({type:'mark',key:'好 hǎo',state:'learning'})
+const original=structuredClone(m)
+const rule={type:'correct',word:'好学',choices:['hào',null],revision:0}
+assert.throws(()=>act({...rule,revision:1}),/changed/)
+assert.throws(()=>act({...rule,choices:['hào']}),/Invalid/)
+assert.deepEqual(m,original)
+act(rule)
+const analyze=text=>dict.analyze(text,m.profile.corrections)
+assert.equal(analyze('好學')[0].labels[0],'hǎo')
+for(const word of ['好学','好學']){
+  act({...rule,word})
+  const token=analyze(word)[0]
+  const item=annotation(token,'好',0)
+  assert.ok(item.personal&&item.certain)
+  assert.equal(item.key,'好 hào')
+  assert.equal(status(m.profile,item.key),'known')
+  assert.ok(!annotation(token,word[1],1).personal)
+  assert.equal(token.entries[0].reading,'hào xué')
+  act({...rule,word:'她'+word,choices:[null,'hǎo',null]})
+  assert.equal(analyze('她'+word)[1].labels[0],'hǎo')
+  assert.equal(analyze('他'+word)[1].labels[0],'hào')
+  act({...rule,word:'她'+word,choices:null})
+  act({...rule,word,choices:null})
+}
+assert.deepEqual(m,original)
+act({...rule,word:'行',choices:['háng']})
+assert.equal(analyze('行')[0].labels[0],'háng')
+assert.equal(analyze('行為')[0].labels[0],'xíng')
+act({...rule,word:'一行',choices:[null,'háng']})
+const t=analyze('一行')[0]
+assert.equal(t.labels[1],'háng')
+assert.equal(annotation(t,'一',0).key,'一 yī')
+assert.equal(t.entries[0].senses.length,0)
+const file={version:1,date:today(),profile:m.profile}
+validate(file)
+for(const corrections of [null,[],{'a':['hǎo']},{好:[null]},{好:['foo 1']},{好:['hǎo',null]},{好:[{}]}]){
+  assert.throws(()=>validate({...file,profile:{...m.profile,corrections}}))
+}
+console.log('Local corrections, both scripts, contextual priority, dictionary and backup validation passed')
+
+export async function editorTest({ctx,ui,open,send,profile,backup,mode},ink){
+  const article=await open()
+  await article.locator('p').evaluate(p=>{p.style.marginTop='200px';p.textContent='好学'})
+  await mode('Full Pinyin')
+  await send('mark',{key:'学 xué',state:'known'})
+  await send('mark',{key:'好 hào',state:'known'})
+  const before=await backup()
+  const card=article.locator('open-book-layer strong')
+  async function checkCard(reading){
+    await article.bringToFront()
+    await article.locator('p').hover({position:{x:12,y:28}})
+    await card.filter({hasText:reading}).waitFor({timeout:5000})
+    await article.mouse.move(2,2)
+  }
+  await checkCard('hǎo xué')
+  const opening=ctx.waitForEvent('page',{timeout:5000})
+  await ui.getByRole('link',{name:'Corrections'}).click()
+  const page=await opening
+  page.setDefaultTimeout(6000)
+  const button=name=>page.getByRole('button',{name,exact:true})
+  const input=page.getByLabel('Chinese expression')
+  await input.fill('好学')
+  await button('Review readings').click()
+  await page.getByLabel('好 · 1').selectOption('hào')
+  await page.screenshot({path:'results/corrections.png'})
+  await button('Cancel').click()
+  assert.deepEqual(await backup(),before)
+  await input.fill('好学')
+  await button('Review readings').click()
+  await page.getByLabel('好 · 1').selectOption('hào')
+  await button('Save correction').click()
+  await button('Edit 好学').waitFor()
+  await checkCard('hào xué')
+  const saved=await backup()
+  assert.deepEqual(saved.profile,{...before.profile,corrections:{好学:['hào',null]}})
+  assert.equal((await profile()).undo,'好 hào')
+  await page.bringToFront()
+  await button('Edit 好学').click()
+  await page.getByLabel('好 · 1').selectOption('hǎo')
+  await send('check',{key:'你 nǐ'})
+  await button('Save correction').click()
+  await page.getByRole('alert').filter({hasText:'Progress changed'}).waitFor()
+  await button('Remove 好学').click()
+  await page.getByText(/No corrections saved/).waitFor()
+  await checkCard('hǎo xué')
+  const restore=async data=>send('restore',{data,revision:(await profile()).revision})
+  await restore(saved)
+  await checkCard('hào xué')
+  await restore(before)
+  await checkCard('hǎo xué')
+  await restore(saved)
+  assert.deepEqual(await backup(),saved)
+  await article.bringToFront()
+  await mode('Adaptive')
+  await checkCard('hào xué')
+  await article.waitForTimeout(300)
+  assert.equal(await ink(article),false,'Adaptive hides the corrected Known reading')
+  await restore(before)
+  await checkCard('hǎo xué')
+  await article.waitForTimeout(300)
+  assert.equal(await ink(article),true,'Automatic reading remains independent')
+  await restore(saved)
+  console.log('Corrections editor, stale updates, live Full Pinyin, removal and legacy restore passed')
+}
+
+export async function persistedTest({ui,backup}){
+  assert.deepEqual((await backup()).profile.corrections,{好学:['hào',null]})
+  const result=await ui.evaluate(()=>chrome.runtime.sendMessage({type:'analyze',texts:['好学','好學']}))
+  assert.deepEqual(result.map(row=>row[0].labels[0]),['hào','hǎo'])
+  console.log('Personal pronunciations persisted across restart')
+}

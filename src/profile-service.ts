@@ -1,10 +1,19 @@
-import {undoLabel,status,change,originFor,standard,today,totals,validate,validateSite,type Action,type Rule,type Snapshot} from './learning'
+import {undoLabel,status,change,originFor,standard,today,totals,validate,validateSite,type Action,type Corrections,type Rule,type Snapshot} from './learning'
 import {transact} from './storage'
-type Message=Action|{type:'progress'}|{type:'profile'}|{type:'site',rule:Rule}|{type:'backup',includeSites:boolean}|{type:'restore',data:Snapshot,revision:number}
+type Message=Action|{type:'corrections'}|{type:'progress'}|{type:'profile'}|{type:'site',rule:Rule}|{type:'backup',includeSites:boolean}|{type:'restore',data:Snapshot,revision:number}
 type Request=Message&{site?:string,incognito?:boolean}
-async function notify(){
+// Avoid loading an entire learning history for every new group of visible characters.
+let cached:Promise<Corrections|undefined>|undefined
+export function correctionsForReading(){
+  return cached??=transact(m=>({value:m.profile.corrections})).catch(error=>{
+    cached=undefined
+    throw error
+  })
+}
+async function notify(correctionsChanged:boolean){
+  if(correctionsChanged)cached=undefined
   const tabs=await chrome.tabs.query({})
-  await Promise.all(tabs.map(t=>t.id?chrome.tabs.sendMessage(t.id,{type:'profileChanged'}).catch(()=>{}):undefined))
+  await Promise.all(tabs.map(t=>t.id?chrome.tabs.sendMessage(t.id,{type:'profileChanged',correctionsChanged}).catch(()=>{}):undefined))
 }
 async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
   const page=!!originFor(sender.url)
@@ -15,6 +24,7 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
     const rule=m.sites[site]??standard
     return {value:{level,records,script,assistance:m.profile.assistance??'Balanced',rule,revision:m.revision,undo:undoLabel(m),counts:totals(m.profile)}}
   })
+  if(req.type==='corrections')return transact(m=>({value:{corrections:m.profile.corrections,revision:m.revision}}))
   if(req.type==='progress')return transact(m=>({value:{profile:m.profile,revision:m.revision,undo:undoLabel(m)}}))
   if(req.type==='backup')return transact(m=>({value:{date:today(),version:1,profile:m.profile,...(req.includeSites?{sites:m.sites}:{})}}))
   if(req.type==='site')validateSite(site,req.rule)
@@ -35,11 +45,11 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
     }
     return {write:changed,value:changed&&req.type==='toggle'?status(m.profile,req.key):changed}
   })
-  if(write)await notify()
+  if(write)await notify(req.type==='correct'||req.type==='restore')
   return write
 }
 chrome.runtime.onMessage.addListener((req:Request,sender,respond)=>{
-  if(!['bulk','progress','profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
+  if(!['corrections','correct','bulk','progress','profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
   processRequest(req,sender).then(value=>respond({value})).catch(e=>respond({error:e.message||'Could not update Open Book'}))
   return true
 })

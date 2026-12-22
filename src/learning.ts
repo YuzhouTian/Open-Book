@@ -4,7 +4,14 @@ import {assess,assistanceLevels,combined,coverage,estimates,levels,type Assistan
 export type State='known'|'learning'|'restored'
 export type RecordItem={state?:State,assessment?:boolean,checks:number,partial:number}
 export type Daily={checks:Record<string,number>,net:number,lookups:number}
-export type Profile={level:Level,assistance?:Assistance,script?:Script,records:Record<string,RecordItem>,history:Record<string,Daily>}
+export type Corrections=Record<string,(string|null)[]>
+export type Profile={level:Level,assistance?:Assistance,script?:Script,records:Record<string,RecordItem>,history:Record<string,Daily>,corrections?:Corrections}
+export function validExpression(word:string){return typeof word==='string'&&/^\p{Script=Han}{1,16}$/u.test(word)}
+function validCorrection(word:string,choices:Corrections[string]){
+  const chars=Array.from(word)
+  return validExpression(word)&&Array.isArray(choices)&&choices.length===chars.length&&choices.some(Boolean)&&
+    chars.every((ch,i)=>choices[i]===null||(typeof choices[i]==='string'&&validKey(ch+' '+choices[i])))
+}
 export type Rule={activation:'manual'|Mode,private:boolean}
 export type Sites=Record<string,Rule>
 export type Snapshot={version:1,date:string,profile:Profile,sites?:Sites}
@@ -53,11 +60,26 @@ export type Assessment={type:'assess',script:Script,extra:number,selected:string
 export type Mark={type:'mark',key:string,state:'known'|'learning'}
 export type Calibration={type:'calibrate',revision:number,script:Script,level:Level,assessment?:Assessment,assistance:Assistance,marks:Mark[]}
 export type Bulk={type:'bulk',keys:string[],state:Mark['state'],revision:number}
-export type Action=Bulk|Calibration|{type:'assistance',assistance:Assistance}|Assessment|{type:'toggle',key:string}|Mark|{type:'undo'}|
+type Correction={type:'correct',word:string,choices:Corrections[string]|null,revision:number}
+export type Action=Correction|Bulk|Calibration|{type:'assistance',assistance:Assistance}|Assessment|{type:'toggle',key:string}|Mark|{type:'undo'}|
  {type:'check',key:string}|{type:'level',level:Level}|{type:'lookupCount'}
 export function change(m:Model,a:Action,privateReading:boolean){
   const p=m.profile
   const day=()=>p.history[today()]??={checks:{},net:0,lookups:0}
+  if(a.type==='correct'){
+    if(a.revision!==m.revision)throw Error('Progress changed. Review the latest corrections and try again.')
+    if(!validExpression(a.word))throw Error('Invalid expression')
+    if(a.choices===null){
+      if(!p.corrections?.[a.word])return false
+      delete p.corrections[a.word]
+      if(!Object.keys(p.corrections).length)delete p.corrections
+    }else{
+      if(!validCorrection(a.word,a.choices))throw Error('Invalid pronunciation')
+      p.corrections??={}
+      p.corrections[a.word]=a.choices
+    }
+    return true
+  }
   if(a.type==='bulk'){
     if(m.revision!==a.revision)throw Error('Progress changed. Review the updated readings and try again.')
     if(!Array.isArray(a.keys)||!a.keys.length||new Set(a.keys).size!==a.keys.length||
@@ -173,7 +195,11 @@ export function validate(data:unknown):Snapshot{
   requireValue(file.version===1);validDate(file.date)
   const p=file.profile
   requireValue(p&&(!Object.hasOwn(p,'script')||p.script==='Simplified'||p.script==='Traditional'))
-  fields(p,['level','records','history','script','assistance']);requireValue(levels.includes(p.level))
+  fields(p,['level','records','history','script','assistance','corrections']);requireValue(levels.includes(p.level))
+  if(p.corrections!==undefined){
+    mapRecord(p.corrections)
+    for(const [word,choices] of Object.entries(p.corrections))requireValue(validCorrection(word,choices))
+  }
   requireValue(p.assistance===undefined||assistanceLevels.includes(p.assistance))
   mapRecord(p.records);mapRecord(p.history)
   const sum=new Map<string,number>()

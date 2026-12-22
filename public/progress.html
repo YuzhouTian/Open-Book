@@ -47,6 +47,14 @@ dialog::backdrop{background:#14292366}
 dialog div{max-height:35vh;overflow:auto;margin:14px 0;background:#f4f7f3;padding:12px}
 dialog span{display:inline-block;margin:4px 10px}
 article{top:76px;overflow-wrap:anywhere}
+.corrections{align-content:start}
+.corrections form,.syllables,.saved div{display:flex;gap:10px;flex-wrap:wrap}
+.corrections input{border:1px solid #b4cbc4;border-radius:8px;padding:10px;min-width:0;flex:1 1 180px}
+.syllables label,.saved span{display:grid;text-align:center;gap:6px;font-size:24px}
+.syllables label{background:#f4f7f3;border-radius:10px;padding:12px}
+.syllables select{font-size:15px}
+.saved{border-top:1px solid #dce5de;margin-top:16px;padding-top:14px}
+.saved small{color:#146555}
 @media(max-width:1000px){
 #root{display:block;padding:20px}
 aside,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
