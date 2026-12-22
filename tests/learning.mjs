@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createLexicon} from '../src/lexicon.ts'
+import {passages,practiceText,suggestion} from '../src/practice.ts'
 import {initial,change,status,totals,validate,today,validKey} from '../src/learning.ts'
 import {assess,questions,estimates,coverage,assistanceLevels} from '../src/vocabulary.ts'
 const dict=createLexicon(readFileSync('dist/cedict.txt','utf8'))
 for(const script of Object.keys(estimates)){
   const list=estimates[script]
+  const passage=practiceText(script,dict.analyze(passages[script]))
+  const letters=passage.filter(({ch})=>/\p{Script=Han}/u.test(ch))
+  assert.ok(letters.every(({item})=>item?.label&&validKey(item.key)))
+  assert.ok(letters.some(({item})=>item.key==='友 you'))
+  assert.deepEqual(new Set(letters.filter(({item})=>item.certain&&list.has(item.key)).map(({item})=>list.get(item.key))),new Set([1,2,3,4,5]))
   assert.equal(list.size,4000)
   assert.equal(new Set([...list.keys()].map(k=>k[0])).size,4000)
   assert.equal(list.get('的 de'),1)
@@ -52,6 +58,10 @@ assert.deepEqual(assistanceLevels.map(a=>coverage('Regular',a)),[5,4,3,2,0])
 assert.equal(coverage('Advanced','Minimal'),5)
 assert.equal(coverage('All hints','Extra'),0)
 const m=initial(),p=m.profile
+const corrections=['坐 zuò','火 huǒ'].map(key=>({type:'mark',key,state:'known'}))
+assert.equal(suggestion(p,'Balanced',corrections),'Light')
+assert.equal(suggestion(p,'Balanced',corrections.slice(0,1)),undefined)
+assert.equal(suggestion(p,'Light',corrections),undefined)
 const act=a=>change(m,a,false)
 const key='我 wǒ'
 act({type:'check',key})

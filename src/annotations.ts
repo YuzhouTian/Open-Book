@@ -1,6 +1,11 @@
 import type {HintToken as Token} from './lexicon'
 declare const chrome:{runtime:{sendMessage:(msg:object)=>Promise<Token[][]|null>}}
 type Annotation={token:Token,key:string,certain:boolean,label:string,length:number}
+export function annotation(token:Token,ch:string,index:number):Annotation{
+  const base=token.entries[0]?.reading.split(' ')[index]
+  const certain=!!base&&!!token.labels[index]&&token.entries.every(e=>e.reading.split(' ')[index]===base)
+  return {token,key:base?ch+' '+base:'',certain,label:token.labels[index]??'',length:ch.length}
+}
 type Segment={node:Text,start:number,end:number}
 export function annotations(refresh:()=>void,signal:AbortSignal){
   const cache=new Map<string,Token[]|null>()
@@ -42,9 +47,7 @@ export function annotations(refresh:()=>void,signal:AbortSignal){
             if(!segment)break
             if(!result.has(segment.node))result.set(segment.node,new Map())
             if(token.entries.length){
-              const base=token.entries[0].reading.split(' ')[index]
-              const certain=!!base&&!!token.labels[index]&&token.entries.every(e=>e.reading.split(' ')[index]===base)
-              result.get(segment.node)!.set(offset-segment.start,{token,key:base?ch+' '+base:'',certain,label:token.labels[index]??'',length:ch.length})
+              result.get(segment.node)!.set(offset-segment.start,annotation(token,ch,index))
             }
             offset+=ch.length
             index++

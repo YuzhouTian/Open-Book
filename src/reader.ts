@@ -2,7 +2,7 @@ import {annotations} from './annotations'
 import type {HintToken as Token} from './lexicon'
 import {showCard} from './dictionary'
 import type {Mode} from './browser'
-import {status,validKey} from './learning'
+import {status,validKey,hidesHint} from './learning'
 import {request,type View} from './client'
 
 const skip='script,style,noscript,textarea,input,select,button,svg,math,ruby,rt,rp,[contenteditable],[role=textbox],[hidden],[aria-hidden=true],[lang|=ja i]'
@@ -297,7 +297,7 @@ function start(mode:Mode){
           clear=!!centre&&(centre.contains(el)||el.contains(centre))
         }
         const state=view?status(view,key):'unassessed'
-        const hidden=mode==='Adaptive'&&(state==='known'||(certain&&state==='estimated'))
+        const hidden=mode==='Adaptive'&&hidesHint(state,certain)
         const visibleLayer=clear?layer:undefined
         if(onScreen||visibleLayer)hits.push({node:t,offset:i,key,certain,x,y,w,h,token,label,hidden,layer:visibleLayer,color:s.color})
       }

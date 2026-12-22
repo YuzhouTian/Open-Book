@@ -60,6 +60,10 @@ async function hover(p,ms){
  await p.waitForTimeout(ms)
 }
 async function leave(p){await p.mouse.move(5,5);await p.waitForTimeout(160)}
+const {practiceTest}=await import('./practice.mjs')
+const practice=await launch(path.join(tmp,'practice'))
+try{await practiceTest(practice)}finally{await practice.ctx.close()}
+if(process.argv.includes('--practice'))process.exit(0)
 const {hintRegression}=await import('./hints.mjs')
 const auto=await launch(path.join(tmp,'automatic'))
 try{
@@ -300,7 +304,3 @@ try{
  assert.equal((await profile()).records[key].state,'known')
  console.log('Separate profiles, assessment, retake, backup, Pinyin clicks and Undo passed')
 }finally{await c.ctx.close()}
-
-
-
-

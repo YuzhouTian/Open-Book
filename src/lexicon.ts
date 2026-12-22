@@ -97,6 +97,13 @@ export function createLexicon(data:string){
       else index.set(key,[line])
     }
   }
+  // BBC Chinese also writes 什么 / 什麼 with 甚. Index the same entries
+  // for segmentation and lookup, retaining the original text and reading keys.
+  for(const [word,entries] of index){
+    if(!word.includes('什么')&&!word.includes('什麼'))continue
+    const variant=word.replace(/什(?=[么麼])/g,'甚')
+    if(!index.has(variant))index.set(variant,entries)
+  }
   function lookup(word:string,resolve=true):Entry[]{
     const options=(index.get(word)??[]).flatMap(line=>{
       const match=line.match(/^(\S+) (\S+) \[([^\]]+)\] \/(.*)\/\s*$/)

@@ -1,4 +1,4 @@
-# Open Book 0.4.0 · Chrome reading trial
+# Open Book 0.4.1 · Chrome reading trial
 
 The [original project brief](PLANNING.md), [technical design](docs/technical-design.md), [roadmap](docs/development-roadmap.md), [UX specification](docs/ux-design.md) and [acceptance checklist](docs/acceptance-checklist.md) preserve the planning history. This README describes the current Chrome build.
 
@@ -11,6 +11,16 @@ Use the **dist** folder in this Desktop project. If you already loaded it, open 
 Open the toolbar popup and choose **Take initial assessment** above Starting level. Choose Simplified or Traditional, then select characters you can pronounce in context. Repeated readings count once. The two sentences sample 55 distinct readings, including separate choices for 行 in 银行 and 步行. Borderline or inconsistent answers unlock a third sentence for the uncertain band. Preview the pronunciations and save, or skip and choose a level manually.
 
 Adaptive hides confirmed readings and keeps hints for the ones left blank. The estimate uses consecutive bands with at least five examples and 80% recognition in each. Distinct forms in the other script are excluded from new estimates. **Retake assessment** updates the readings sampled again and preserves manual choices. Assessment results are included in backups.
+
+## Practice and calibration
+
+Choose **Practice and adjust hints** in the assessment preview to try Adaptive before saving. You can also open **Practice** from the popup or **Skip and choose a level** during setup. When practising without an assessment, choose a script and starting level before marking readings. Saving a manual starting level leaves your previous assessment answers intact.
+
+Read the short passage and change **Adaptive assistance** to see how many of its 42 character positions get hints. Hover or focus a character for its pronunciation and the word’s meaning. Click to mark a visible reading Known or restore a hidden hint as Learning. Identical readings change together. **Undo** walks back your practice edits. **Try Hover only** demonstrates crowded text without changing your tab.
+
+If another assistance level would match at least two more of your distinct reading choices, Open Book suggests the closest level among the best matches. Ambiguous pronunciations do not drive suggestions. Choose the suggestion to try it. Your assessed starting level stays the same.
+
+**Save assessment** or **Save settings** applies the settings and explicit choices together. Practice never logs automatic checks or dictionary counts. **Back** discards the practice edits and returns to setup. **Cancel** or closing the popup discards the whole draft. If another tab changed progress, reopen practice to review the current profile.
 
 ## First article
 

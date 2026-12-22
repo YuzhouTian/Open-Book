@@ -1,4 +1,5 @@
 import {createRoot} from 'react-dom/client'
+import {Practice} from './PracticePanel'
 import {useEffect,useState} from 'react'
 import {selectMode,activePage,type Mode} from './browser'
 import type {Entry,createLexicon} from './lexicon'
@@ -26,6 +27,8 @@ function Assessment({view,close}:{view:View,close:()=>Promise<void>}){
   const [answers,setAnswers]=useState<string[]>([])
   const [extra,setExtra]=useState(0)
   const [preview,setPreview]=useState(false)
+  const [practice,setPractice]=useState(false)
+  useEffect(()=>{window.scrollTo(0,0)},[preview,practice])
   const [saving,setSaving]=useState(false)
   const [error,setError]=useState(false)
   const result=assess(script,extra,answers)
@@ -37,6 +40,8 @@ function Assessment({view,close}:{view:View,close:()=>Promise<void>}){
     return totals(model.profile)
   }
   const projected=preview?projection():undefined
+  if(practice)return <Practice view={view} script={script} close={close} back={()=>setPractice(false)}
+    assessment={preview?{type:'assess',script,extra,selected:answers}:undefined}/>
   async function save(){
     setSaving(true)
     try{
@@ -50,7 +55,8 @@ function Assessment({view,close}:{view:View,close:()=>Promise<void>}){
       <h2>{result.level} · {script}</h2>
       <p>You selected {answers.length} of {result.sample.size} distinct readings. Adaptive keeps hints for the rest. Your manual choices take priority.</p>
       <b>{projected.known} confirmed + {projected.estimated} estimated at baseline</b>
-      <p>{view.assistance} uses {projected.active} estimates. Check pronunciations before saving.</p>
+      <p>{view.assistance} uses {projected.active} estimates. Check pronunciations below or try your hints in a new passage.</p>
+      <button className="primary" disabled={saving} onClick={()=>setPractice(true)}>Practice and adjust hints</button>
       <details><summary>Recognition by band</summary>
         {result.scores.map(s=><div key={s.level}>{s.level} · {s.count}/{s.total}</div>)}
         <p>Each consecutive band needs 80% of at least five readings. Alternate readings count only as individual choices.</p>
@@ -70,7 +76,7 @@ function Assessment({view,close}:{view:View,close:()=>Promise<void>}){
     {!preview&&!extra&&result.target>0&&<button className="link" onClick={()=>setExtra(result.target)}>Try one more sentence for a closer estimate</button>}
     <div className="row">
       {preview?<button disabled={saving} onClick={()=>setPreview(false)}>Edit answers</button>:
-        <button className="link" onClick={()=>void close()}>Skip and choose a level</button>}
+        <button className="link" onClick={()=>setPractice(true)}>Skip and choose a level</button>}
       <button className="primary" disabled={saving} onClick={()=>preview?void save():setPreview(true)}>{preview?'Save assessment':'Preview results'}</button>
     </div>
     {error&&<p role="alert">Could not save. Try again.</p>}
@@ -78,7 +84,7 @@ function Assessment({view,close}:{view:View,close:()=>Promise<void>}){
 }
 function Popup(){
   const [enabled,setEnabled]=useState(false)
-  const [assessing,setAssessing]=useState(false)
+  const [setup,setSetup]=useState<'assessment'|'practice'>()
   const [active,setActive]=useState<Mode>()
   const [busy,setBusy]=useState(true)
   const [error,setError]=useState(false)
@@ -123,7 +129,9 @@ function Popup(){
       .then((list:Results|null)=>{if(current)setEntries(list)}).catch(()=>{if(current)setEntries(null)})
     return ()=>{current=false}
   },[word])
-  if(assessing&&view)return <Assessment view={view} close={async()=>{setAssessing(false);await refresh()}}/>
+  async function close(){setSetup(undefined);await refresh()}
+  if(setup==='assessment'&&view)return <Assessment view={view} close={close}/>
+  if(setup==='practice'&&view)return <Practice view={view} script={view.script??'Simplified'} close={close}/>
   const searching=!!word.trim()
   return <main className={searching?'searching':''}><header><h1>Open Book</h1>
     <button role="switch" aria-label="Open Book on all sites" aria-checked={enabled} disabled={busy}
@@ -137,7 +145,10 @@ function Popup(){
     </nav>
     {view&&!searching&&<div className="controls">
       <div className="summary">
-        <button className="link assess" onClick={()=>setAssessing(true)}>{view.script?'Retake assessment':'Take initial assessment'}</button>
+        <div className="row">
+          <button className="link assess" onClick={()=>setSetup('assessment')}>{Object.values(view.records).some(r=>r.assessment!==undefined)?'Retake assessment':'Take initial assessment'}</button>
+          <button className="link assess" onClick={()=>setSetup('practice')}>Practice</button>
+        </div>
         <div className="row"><label htmlFor="level">Starting level</label>
           <select id="level" value={view.level} onChange={e=>void update('level',{level:e.target.value})}>
             {levels.map(l=><option key={l}>{l}</option>)}

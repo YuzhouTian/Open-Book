@@ -37,7 +37,7 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
   return write
 }
 chrome.runtime.onMessage.addListener((req:Request,sender,respond)=>{
-  if(!['profile','site','check','lookupCount','mark','toggle','assess','assistance','level','undo','backup','restore'].includes(req.type))return false
+  if(!['profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
   processRequest(req,sender).then(value=>respond({value})).catch(e=>respond({error:e.message||'Could not update Open Book'}))
   return true
 })

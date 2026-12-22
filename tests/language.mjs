@@ -5,6 +5,18 @@ import {createLexicon,tone} from '../src/lexicon.ts'
 const dict=createLexicon(readFileSync('dist/cedict.txt','utf8'))
 assert.deepEqual(['liu2','shui3','nu:3','ou3','ma5'].map(tone),['liú','shuǐ','nǚ','ǒu','ma'])
 const say=s=>dict.analyze(s).flatMap(t=>t.labels).join(' ').trim()
+for(const word of ['甚么','甚麼','什么','什麼']){
+  const tokens=dict.analyze(word)
+  assert.deepEqual(tokens.map(t=>t.word),[word])
+  assert.equal(say(word),'shén me')
+  assert.equal(dict.search(word)[0].source,'exact')
+  assert.ok(dict.lookup(word).some(e=>e.meaning.includes('what')))
+}
+assert.equal(say('我们都知道甚么'),'wǒ men dōu zhī dào shén me')
+assert.equal(say('為甚麼'),'wèi shén me')
+assert.equal(say('甚么时候'),'shén me shí hou')
+assert.equal(say('甚至'),'shèn zhì')
+assert.equal(say('么'),'yāo')
 for(const [s,gold] of Object.entries({'银行行长':'yín háng háng zhǎng','聽音樂':'tīng yīn yuè','他还钱了':'tā huán qián le','他還在':'tā hái zài','重庆':'chóng qìng','第一':'dì yī','不是':'bú shì','花兒':'huār','上海市场':'shàng hǎi shì chǎng'}))assert.equal(say(s),gold,s)
 assert.equal(say('123 ABC'),'')
 assert.equal(say('读大学'),'dú dà xué')

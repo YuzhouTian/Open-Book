@@ -16,6 +16,9 @@ export function today(){
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
 export function validKey(k:string){return /^\p{Script=Han} [a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]{1,10}$/u.test(k)}
+export function hidesHint(state:ReturnType<typeof status>|undefined,certain:boolean){
+  return state==='known'||(certain&&state==='estimated')
+}
 export function status(p:Pick<Profile,'level'|'records'|'script'|'assistance'>,key:string){
   const record=p.records[key]
   if(record?.state)return record.state
@@ -42,11 +45,30 @@ export function totals(p:Profile){
   }
   return {known,estimated,active,checks}
 }
-export type Action={type:'assistance',assistance:Assistance}|{type:'assess',script:Script,extra:number,selected:string[]}|{type:'toggle',key:string}|{type:'mark',key:string,state:'known'|'learning'}|{type:'undo'}|
+export type Assessment={type:'assess',script:Script,extra:number,selected:string[]}
+export type Mark={type:'mark',key:string,state:'known'|'learning'}
+export type Calibration={type:'calibrate',revision:number,script:Script,level:Level,assessment?:Assessment,assistance:Assistance,marks:Mark[]}
+export type Action=Calibration|{type:'assistance',assistance:Assistance}|Assessment|{type:'toggle',key:string}|Mark|{type:'undo'}|
  {type:'check',key:string}|{type:'level',level:Level}|{type:'lookupCount'}
 export function change(m:Model,a:Action,privateReading:boolean){
   const p=m.profile
   const day=()=>p.history[today()]??={checks:{},net:0,lookups:0}
+  if(a.type==='calibrate'){
+    if(m.revision!==a.revision)throw Error('Progress changed. Reopen practice to review the latest readings.')
+    if(!['Simplified','Traditional'].includes(a.script)||!levels.includes(a.level)||!assistanceLevels.includes(a.assistance)||
+      !Array.isArray(a.marks)||a.marks.some(mark=>mark.type!=='mark'||!validKey(mark.key)||!['known','learning'].includes(mark.state)))
+      throw Error('Invalid practice settings')
+    if(a.assessment){
+      if(a.assessment.type!=='assess'||a.assessment.script!==a.script)throw Error('Invalid assessment')
+      change(m,a.assessment,false)
+    }else{
+      p.script=a.script
+      p.level=a.level
+    }
+    p.assistance=a.assistance
+    for(const mark of a.marks)change(m,mark,false)
+    return true
+  }
   if(a.type==='assess'){
     const result=assess(a.script,a.extra,a.selected)
     const before=totals(p).known
