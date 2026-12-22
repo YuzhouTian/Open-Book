@@ -8,7 +8,11 @@ export type Profile={level:Level,assistance?:Assistance,script?:Script,records:R
 export type Rule={activation:'manual'|Mode,private:boolean}
 export type Sites=Record<string,Rule>
 export type Snapshot={version:1,date:string,profile:Profile,sites?:Sites}
-export type Model={revision:number,profile:Profile,sites:Sites,undo?:{key:string,state?:State,partial:number}}
+type Previous={key:string,state?:State,partial:number}
+export type Model={revision:number,profile:Profile,sites:Sites,undo?:Previous&{others?:Previous[]}}
+export function undoLabel(m:Model){
+  return m.undo?.others?.length ? (m.undo.others.length+1)+' readings' : m.undo?.key
+}
 export const standard:Rule={activation:'manual',private:false}
 export function initial():Model{return {revision:0,profile:{level:'Starter',assistance:'Balanced',records:{},history:{}},sites:{}}}
 export function today(){
@@ -48,11 +52,35 @@ export function totals(p:Profile){
 export type Assessment={type:'assess',script:Script,extra:number,selected:string[]}
 export type Mark={type:'mark',key:string,state:'known'|'learning'}
 export type Calibration={type:'calibrate',revision:number,script:Script,level:Level,assessment?:Assessment,assistance:Assistance,marks:Mark[]}
-export type Action=Calibration|{type:'assistance',assistance:Assistance}|Assessment|{type:'toggle',key:string}|Mark|{type:'undo'}|
+export type Bulk={type:'bulk',keys:string[],state:Mark['state'],revision:number}
+export type Action=Bulk|Calibration|{type:'assistance',assistance:Assistance}|Assessment|{type:'toggle',key:string}|Mark|{type:'undo'}|
  {type:'check',key:string}|{type:'level',level:Level}|{type:'lookupCount'}
 export function change(m:Model,a:Action,privateReading:boolean){
   const p=m.profile
   const day=()=>p.history[today()]??={checks:{},net:0,lookups:0}
+  if(a.type==='bulk'){
+    if(m.revision!==a.revision)throw Error('Progress changed. Review the updated readings and try again.')
+    if(!Array.isArray(a.keys)||!a.keys.length||new Set(a.keys).size!==a.keys.length||
+      a.keys.some(k=>typeof k!=='string'||!validKey(k))||!['known','learning'].includes(a.state))
+      throw Error('Invalid reading selection')
+    const saved:Previous[]=[]
+    for(const key of a.keys){
+      if(p.records[key]?.state===a.state)continue
+      change(m,{type:'mark',key,state:a.state},false)
+      saved.push(m.undo!)
+    }
+    if(!saved.length)return false
+    m.undo={...saved[0],others:saved.slice(1)}
+    return true
+  }
+  if(a.type==='undo'&&m.undo?.others?.length){
+    const {others,...first}=m.undo
+    for(const item of [first,...others]){
+      m.undo=item
+      change(m,{type:'undo'},false)
+    }
+    return true
+  }
   if(a.type==='calibrate'){
     if(m.revision!==a.revision)throw Error('Progress changed. Reopen practice to review the latest readings.')
     if(!['Simplified','Traditional'].includes(a.script)||!levels.includes(a.level)||!assistanceLevels.includes(a.assistance)||
@@ -80,6 +108,7 @@ export function change(m:Model,a:Action,privateReading:boolean){
       if(record.state==='restored'&&record.assessment)delete record.state
       record.partial=0
       if(m.undo?.key===key)m.undo.partial=0
+      for(const item of m.undo?.others??[])if(item.key===key)item.partial=0
     }
     day().net+=totals(p).known-before
     return true

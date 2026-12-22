@@ -60,6 +60,13 @@ async function hover(p,ms){
  await p.waitForTimeout(ms)
 }
 async function leave(p){await p.mouse.move(5,5);await p.waitForTimeout(160)}
+const {libraryTest,restartTest}=await import('./library.mjs')
+const libraryDir=path.join(tmp,'library')
+const library=await launch(libraryDir)
+try{await libraryTest(library,ink)}finally{await library.ctx.close()}
+const restarted=await launch(libraryDir)
+try{await restartTest(restarted)}finally{await restarted.ctx.close()}
+if(process.argv.includes('--library'))process.exit(0)
 const {progressTest}=await import('./progress.mjs')
 const progress=await launch(path.join(tmp,'progress'))
 try{await progressTest(progress)}finally{await progress.ctx.close()}

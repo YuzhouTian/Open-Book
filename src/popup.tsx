@@ -178,7 +178,7 @@ function Popup(){
           {enabled&&view.rule.activation!=='Off'&&<button className="link" onClick={()=>change(view.rule.activation==='manual'?'Adaptive':view.rule.activation as Mode)}>Apply</button>}
         </div>
       </>}
-      <div className="row"><a className="link" href="progress.html" target="_blank" rel="noopener">Progress</a><button className="link" onClick={()=>chrome.runtime.openOptionsPage()}>Backup &amp; restore</button><small>LOCAL · {chrome.runtime.getManifest().version}</small></div>
+      <div className="row"><a className="link" href="progress.html" target="_blank" rel="noopener">Progress</a><a className="link" href="progress.html?readings" target="_blank" rel="noopener">My readings</a><button className="link" onClick={()=>chrome.runtime.openOptionsPage()}>Backup &amp; restore</button><small>LOCAL · {chrome.runtime.getManifest().version}</small></div>
     </div>}
     <section aria-live="polite" key={word}>
       {entries?.[0]&&entries[0].source!=='exact'&&<div className="note">Showing parts in order. The first reading uses context.</div>}

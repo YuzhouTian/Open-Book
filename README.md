@@ -1,4 +1,4 @@
-# Open Book 0.4.2 · Chrome reading trial
+# Open Book 0.4.3 · Chrome reading trial
 
 The [original project brief](PLANNING.md), [technical design](docs/technical-design.md), [roadmap](docs/development-roadmap.md), [UX specification](docs/ux-design.md) and [acceptance checklist](docs/acceptance-checklist.md) preserve the planning history. This README describes the current Chrome build.
 
@@ -6,7 +6,22 @@ For a fresh checkout, follow [Development](#development) to build the extension 
 
 Use the **dist** folder in this Desktop project. If you already loaded it, open `chrome://extensions`, reload Open Book, then refresh the page you want to read. For a new profile, enable Developer mode and use Load unpacked → dist. Keep the folder in place. Use a separate Chrome profile for each reader.
 
-## New in 0.4.2 · Progress
+## New in 0.4.3 · My readings
+
+Open **My readings** from the popup or the Progress sidebar. The list contains readings you have marked, assessed or checked, plus active estimates. Use the popup dictionary to find words outside this list.
+
+1. Search for a character such as 行 or a Pinyin prefix such as `hang`. Use `háng` or `hang2` for tone-specific results. Type ü as `ü`, `v` or `u:`. Changing the search or status filter clears the selection.
+2. Filter by **Known**, **Estimated**, **Learning** or **Unassessed**. Learning includes hints restored after three checks. Unassessed includes checked readings with no decision or active estimate. The list starts with the most frequently checked readings.
+3. Click a character to see its offline definition and checks by date. **Known** hides that reading in Adaptive and **Learning** shows the hint. Other pronunciations and distinct script forms stay independent.
+4. To edit several readings, tick their boxes. The header checkbox selects only the rows currently listed. **Show more** adds 20 rows. Choose **Mark Known** or **Mark Learning**, review the character and pronunciation pairs, then apply or cancel. If another tab changes progress, review the updated list before trying again.
+
+**Undo** reverses the latest deliberate change, including an entire group and its previous partial checks. Lifetime checks stay intact. Search and review do not log activity. The backup format and permissions are unchanged.
+
+To try it, select two estimates, mark them Learning and check that both hints appear in an open Adaptive article containing those readings. Undo once to restore both estimates.
+
+**Trial evidence.** The full `npm test` suite passed on Windows. Offline Chromium fixtures covered cancellation, conflicting edits, article updates, narrow layout and group Undo after restart. The longer pronunciation sample still reports 個 in 下個月 as ge where the fixture expects gè. Live sites, Firefox and the two readers’ personal profiles were not tested for this build.
+
+## Progress
 
 Open **Progress** beside **Backup & restore** in the popup. The dashboard works offline with existing profiles and backups. It uses the same permissions and local history as 0.4.1.
 

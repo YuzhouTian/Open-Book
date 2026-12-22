@@ -1,4 +1,4 @@
-import {status,change,originFor,standard,today,totals,validate,validateSite,type Action,type Rule,type Snapshot} from './learning'
+import {undoLabel,status,change,originFor,standard,today,totals,validate,validateSite,type Action,type Rule,type Snapshot} from './learning'
 import {transact} from './storage'
 type Message=Action|{type:'progress'}|{type:'profile'}|{type:'site',rule:Rule}|{type:'backup',includeSites:boolean}|{type:'restore',data:Snapshot,revision:number}
 type Request=Message&{site?:string,incognito?:boolean}
@@ -13,9 +13,9 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
   if(req.type==='profile')return transact(m=>{
     const {level,records,script}=m.profile
     const rule=m.sites[site]??standard
-    return {value:{level,records,script,assistance:m.profile.assistance??'Balanced',rule,revision:m.revision,undo:m.undo?.key,counts:totals(m.profile)}}
+    return {value:{level,records,script,assistance:m.profile.assistance??'Balanced',rule,revision:m.revision,undo:undoLabel(m),counts:totals(m.profile)}}
   })
-  if(req.type==='progress')return transact(m=>({value:{profile:m.profile,revision:m.revision,undo:m.undo?.key}}))
+  if(req.type==='progress')return transact(m=>({value:{profile:m.profile,revision:m.revision,undo:undoLabel(m)}}))
   if(req.type==='backup')return transact(m=>({value:{date:today(),version:1,profile:m.profile,...(req.includeSites?{sites:m.sites}:{})}}))
   if(req.type==='site')validateSite(site,req.rule)
   if(req.type==='restore')validate(req.data)
@@ -39,7 +39,7 @@ async function processRequest(req:Request,sender:chrome.runtime.MessageSender){
   return write
 }
 chrome.runtime.onMessage.addListener((req:Request,sender,respond)=>{
-  if(!['progress','profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
+  if(!['bulk','progress','profile','site','check','lookupCount','mark','toggle','assess','calibrate','assistance','level','undo','backup','restore'].includes(req.type))return false
   processRequest(req,sender).then(value=>respond({value})).catch(e=>respond({error:e.message||'Could not update Open Book'}))
   return true
 })
