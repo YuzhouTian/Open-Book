@@ -34,7 +34,7 @@ try{
    const before=await measure()
    assert.ok(before.length>170)
    for(const mode of ['Full Pinyin','Off']){
-    assert.equal(await select(mode),mode)
+    assert.equal(await select(mode,page),mode)
     await page.waitForTimeout(250)
     const xs=await measure()
     const moved=before.filter((x,i)=>x!==xs[i]).length

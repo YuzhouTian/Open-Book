@@ -1,10 +1,10 @@
 # Open Book
 
-[![Open Book tests](https://github.com/YuzhouTian/heritage-chinese-reader/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/YuzhouTian/heritage-chinese-reader/actions/workflows/test.yml)
+[![Open Book tests](https://github.com/YuzhouTian/Open-Book/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/YuzhouTian/Open-Book/actions/workflows/test.yml)
 
 Open Book is a Chrome extension for reading Simplified and Traditional Chinese on the web. Adaptive mode adds Pinyin where you need help. Hover over a character for its pronunciation and an offline English definition.
 
-**[Download v0.4.9](https://github.com/YuzhouTian/heritage-chinese-reader/releases/download/v0.4.9/Open-Book-v0.4.9.zip)** · [Reading guide](docs/reading-guide.md) · [Roadmap](docs/development-roadmap.md)
+**[Download v0.4.9](https://github.com/YuzhouTian/Open-Book/releases/download/v0.4.9/Open-Book-v0.4.9.zip)** · [Reading guide](docs/reading-guide.md) · [Roadmap](docs/development-roadmap.md)
 
 ## Install or update in Chrome
 
@@ -36,7 +36,7 @@ Run `npm run build` to rebuild without testing. Run `node tests/mvp.mjs --calibr
 
 ### Automated checks
 
-[GitHub Actions](https://github.com/YuzhouTian/heritage-chinese-reader/actions/workflows/test.yml) runs two independent jobs on pushes to `main`, pull requests and manual runs. Failed jobs retain available fixture screenshots and language reports for seven days. Live website and clipboard checks stay manual.
+[GitHub Actions](https://github.com/YuzhouTian/Open-Book/actions/workflows/test.yml) runs two independent jobs on pushes to `main`, pull requests and manual runs. Failed jobs retain available fixture screenshots and language reports for seven days. Live website and clipboard checks stay manual.
 
 - **Chromium** runs the full `npm test` suite with the unpacked extension.
 - **Firefox** runs `npm run test:firefox`. After installing Chromium as above, use `npx playwright install firefox` to add Firefox locally. The test exports synthetic profiles from Chromium and exercises backup validation, IndexedDB persistence, recognition and Pinyin rendering in Firefox. It loads the shared modules into a test page. Firefox add-on installation, permissions and background execution remain v0.5.0 work.

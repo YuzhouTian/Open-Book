@@ -12,14 +12,18 @@ export async function trial(name,urls){
   const worker=browser.serviceWorkers()[0]??await browser.waitForEvent('serviceworker')
   const control=await browser.newPage()
   await control.goto('chrome-extension://'+new URL(worker.url()).host+'/popup.html')
-  async function mode(choice){
-    return control.evaluate(async choice=>{
-      const [tab]=await chrome.tabs.query({active:true,currentWindow:true})
+  // The first-install setup tab can otherwise steal focus from a new fixture.
+  await control.waitForFunction(async()=>!!(await chrome.storage.local.get('setupOffered')).setupOffered)
+  async function mode(choice,page){
+    return control.evaluate(async ({choice,url})=>{
+      const tabs=await chrome.tabs.query(url?{}:{active:true,currentWindow:true})
+      const tab=url?tabs.find(t=>t.url===url):tabs[0]
+      if(!tab)throw Error('Could not find the test article tab')
       const target={tabId:tab.id}
       if(choice!=='Off')await chrome.scripting.executeScript({target,files:['reader.js']})
       const [reply]=await chrome.scripting.executeScript({target,func:m=>window.openBookTrial?.(m),args:[choice]})
       return reply.result
-    },choice)
+    },{choice,url:page?.url()})
   }
   return {browser,mode}
 }

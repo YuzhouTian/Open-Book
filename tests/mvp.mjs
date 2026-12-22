@@ -25,6 +25,7 @@ const launch=async dir=>{
   await ctx.route(site+'/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><style>body{padding:50px}p{font:28px/1.5 Arial}</style><p>我</p><input value="private fixture text">' }))
   const ui=await ctx.newPage()
   await ui.goto(base+'/popup.html')
+  await ui.waitForFunction(async()=>!!(await chrome.storage.local.get('setupOffered')).setupOffered)
   ui.setDefaultTimeout(4000)
   await ui.getByLabel('Starting level').waitFor()
   await ui.evaluate(()=>chrome.storage.local.set({activation:'Automatic'}))
