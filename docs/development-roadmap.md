@@ -2,7 +2,7 @@
 
 Accepted development plan. All five technical rounds are complete. Prototype 4, the [UX specification](ux-design.md) and [acceptance checklist](acceptance-checklist.md) define the full personal-use release.
 
-**Latest build — v0.4.7. Next build — v0.4.8, Data management.** Follow the release order below and the [technical design](technical-design.md). Update status and record test results and outstanding checks with each build. A shipped trial does not imply that both readers have completed manual acceptance.
+**Latest build — v0.4.8. Next build — v0.5.0, Firefox compatibility and migration.** Follow the release order below and the [technical design](technical-design.md). Update status and record test results and outstanding checks with each build. A shipped trial does not imply that both readers have completed manual acceptance.
 
 ## Release decisions
 
@@ -32,8 +32,8 @@ Each build must pass the existing test suite and add regression coverage for its
 | v0.4.5 | Released | Pinyin appearance | Preview size, colour, opacity and position live. Verify saved settings on real pages, above and below text, zoom, collisions, dark backgrounds and full restoration with Off. |
 | v0.4.6 | Released | Settings and activation | Provide sidebar settings, browser/light/dark themes, active icon and compact popup. Test automatic, manual and remembered activation across subdomains, exclusions, site permissions, private reading and independent tab pauses. Preserve prior preferences on upgrade. |
 | v0.4.7 | Tested locally | Dedicated onboarding | Open setup in a tab on installation. Test both scripts, skip, linked duplicates, uncertain bands, preview, practice and retake with both readers. Preserve manual choices. Measure against two minutes for setup and five for assessment. |
-| v0.4.8 | Next | Data management | Offer optional monthly reminders after changes and export before reset. Confirm and cancel history-only, learning and full resets separately. Preserve counters and restart charts correctly after clearing history. Test older backups, migrations, interrupted restores and invalid files on disposable profiles. |
-| v0.5.0 | Planned | Firefox compatibility and migration | Repeat Chrome reading tests in Firefox. Import a copy and compare states, history, corrections and preferences. Verify independent permissions, no silent replacement and restart persistence. Require signed-build evidence before recommending daily migration. |
+| v0.4.8 | Tested locally | Data management | Offer optional monthly reminders after changes and export before reset. Confirm and cancel history-only, learning and full resets separately. Preserve counters and restart charts correctly after clearing history. Test older backups, migrations, interrupted restores and invalid files on disposable profiles. |
+| v0.5.0 | Next | Firefox compatibility and migration | Repeat Chrome reading tests in Firefox. Import a copy and compare states, history, corrections and preferences. Verify independent permissions, no silent replacement and restart persistence. Require signed-build evidence before recommending daily migration. |
 | v0.6.0 | Planned | Language, performance and layout | Compare reviewed fixtures in both scripts and browsers, reporting segmentation, gaps and ambiguous errors separately. Measure cold and warm starts against the targets below. Repeat all four layout environments and verify offline fallback, copying, scrolling and Off. Test local diagnostics without retaining page content. |
 | v1.0.0 | Planned | Stable personal release | Complete the full checklist in both browsers and the article test with both readers. Resolve release blockers and document remaining limitations, installation, updates, licences, backup and recovery. Verify offline operation and absence of reporting traffic. |
 

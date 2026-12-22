@@ -62,6 +62,16 @@ async function hover(p,ms){
  await p.waitForTimeout(ms)
 }
 async function leave(p){await p.mouse.move(5,5);await p.waitForTimeout(160)}
+const {dataTest}=await import('./data.mjs')
+const dataDir=path.join(tmp,'data')
+const dataTrial=await launch(dataDir)
+try{await dataTest(dataTrial)}finally{await dataTrial.ctx.close()}
+const clean=await launch(dataDir)
+try{
+  assert.deepEqual((await clean.backup(true)).sites,{})
+  assert.deepEqual((await clean.profile()).records,{})
+}finally{await clean.ctx.close()}
+if(process.argv.includes('--data'))process.exit(0)
 const setupDir=path.join(tmp,'setup')
 const setup=await launch(setupDir)
 try{await setupTest(setup)}finally{await setup.ctx.close()}

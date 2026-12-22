@@ -5,7 +5,9 @@ const day=86400000
 export function timeline(profile:Profile,range:number,end=today()){
   const dates=Object.keys(profile.history).sort()
   const last=Date.parse(end)/day
-  const start=range?last-range+1:Math.min(last,Date.parse(dates[0]??end)/day)
+  const earliest=Math.min(last,Date.parse(dates[0]??end)/day,Date.parse(profile.baseline?.date??end)/day)
+  let start=range?last-range+1:earliest
+  if(profile.baseline)start=Math.max(start,earliest)
   let count=totals(profile).known
   const changes:{index:number,count:number}[]=[]
   for(const date of dates.reverse()){

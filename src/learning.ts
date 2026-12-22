@@ -6,7 +6,7 @@ export type State='known'|'learning'|'restored'
 export type RecordItem={state?:State,assessment?:boolean,checks:number,partial:number}
 export type Daily={checks:Record<string,number>,net:number,lookups:number}
 export type Corrections=Record<string,(string|null)[]>
-export type Profile={appearance?:Appearance,level:Level,assistance?:Assistance,script?:Script,records:Record<string,RecordItem>,history:Record<string,Daily>,corrections?:Corrections}
+export type Profile={baseline?:{date:string,checks:Record<string,number>},appearance?:Appearance,level:Level,assistance?:Assistance,script?:Script,records:Record<string,RecordItem>,history:Record<string,Daily>,corrections?:Corrections}
 export function validExpression(word:string){return typeof word==='string'&&/^\p{Script=Han}{1,16}$/u.test(word)}
 function validCorrection(word:string,choices:Corrections[string]){
   const chars=Array.from(word)
@@ -17,7 +17,7 @@ export type Rule={activation:'manual'|Mode,private:boolean,lastMode?:Exclude<Mod
 export type Sites=Record<string,Rule>
 export type Snapshot={version:1,date:string,profile:Profile,sites?:Sites}
 type Previous={key:string,state?:State,partial:number}
-export type Model={revision:number,profile:Profile,sites:Sites,undo?:Previous&{others?:Previous[]}}
+export type Model={revision:number,reminder?:{date:string,exported:number},pendingCleanup?:boolean,profile:Profile,sites:Sites,undo?:Previous&{others?:Previous[]}}
 export function undoLabel(m:Model){
   return m.undo?.others?.length ? (m.undo.others.length+1)+' readings' : m.undo?.key
 }
@@ -208,7 +208,7 @@ export function validate(data:unknown):Snapshot{
   requireValue(file.version===1);validDate(file.date)
   const p=file.profile
   requireValue(p&&(!Object.hasOwn(p,'script')||p.script==='Simplified'||p.script==='Traditional'))
-  fields(p,['level','records','history','script','assistance','corrections','appearance']);requireValue(levels.includes(p.level))
+  fields(p,['baseline','level','records','history','script','assistance','corrections','appearance']);requireValue(levels.includes(p.level))
   requireValue(p.appearance===undefined||validAppearance(p.appearance))
   if(p.corrections!==undefined){
     mapRecord(p.corrections)
@@ -222,6 +222,16 @@ export function validate(data:unknown):Snapshot{
     requireValue(r.assessment===undefined||typeof r.assessment==='boolean')
     requireValue(validKey(key)&&(r.state===undefined||['known','learning','restored'].includes(r.state)))
     count(r.checks);count(r.partial);requireValue(r.partial<=2&&r.partial<=r.checks&&(!r.state||!r.partial))
+  }
+  if(p.baseline!==undefined){
+    fields(p.baseline,['date','checks'])
+    validDate(p.baseline.date)
+    mapRecord(p.baseline.checks)
+    for(const [key,n] of Object.entries(p.baseline.checks)){
+      requireValue(Object.hasOwn(p.records,key))
+      count(n)
+      sum.set(key,n)
+    }
   }
   for(const [date,d] of Object.entries(p.history)){
     validDate(date);fields(d,['checks','net','lookups']);mapRecord(d.checks)

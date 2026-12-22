@@ -91,6 +91,8 @@ function Popup(){
       <button key={m} disabled={!host||busy||(!enabled&&m!=='Off')} aria-pressed={m===active} onClick={()=>void choose(m)}>{m}<span>{options[m]}</span></button>)}
     </nav>
     {view&&!searching&&<div className="controls">
+      {view.remind&&<div className="row"><a className="link" target="_blank" rel="noopener" href="backup.html">Back up recent changes</a>
+        <button className="link" onClick={()=>void update('reminder',{action:'dismiss'})}>Dismiss for a month</button></div>}
       <div className="summary">
         <div className="row">
           <button className="link assess" onClick={()=>void chrome.tabs.create({url:chrome.runtime.getURL('setup.html')})}>{Object.values(view.records).some(r=>r.assessment!==undefined)?'Retake assessment':'Take initial assessment'}</button>

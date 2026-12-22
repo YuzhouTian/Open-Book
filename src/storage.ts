@@ -9,7 +9,7 @@ function connect(){
   })
 }
 // One read/write transaction serialises checks, undo and replacement across tabs.
-export async function transact<T>(fn:(model:Model)=>{value:T,write?:boolean}):Promise<T>{
+export async function transact<T>(fn:(model:Model)=>{value:T,write?:boolean,metadata?:boolean}):Promise<T>{
   const database=await connect()
   return new Promise<T>((resolve,reject)=>{
     const tx=database.transaction('profile','readwrite')
@@ -20,7 +20,8 @@ export async function transact<T>(fn:(model:Model)=>{value:T,write?:boolean}):Pr
         const m:Model=request.result??initial()
         const out=fn(m)
         result=out.value
-        if(out.write){m.revision++;store.put(m,'current')}
+        if(out.write)m.revision++
+        if(out.write||out.metadata)store.put(m,'current')
       }catch(error){tx.abort();reject(error)}
     }
     tx.oncomplete=()=>resolve(result)

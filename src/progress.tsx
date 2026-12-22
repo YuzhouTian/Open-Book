@@ -23,6 +23,7 @@ function History({profile}:{profile:Profile}){
   return <section>
     <header><h2>Confirmed readings</h2><div>{[7,30,0].map(n=>
       <button key={n} aria-pressed={range===n} onClick={()=>{setRange(n);setCursor(undefined)}}>{n?n+' days':'All time'}</button>)}</div></header>
+    {profile.baseline&&<p>History restarted {profile.baseline.date}. Lifetime checks include earlier activity.</p>}
     <output>{dateAt(index)} · {countAt(index).toLocaleString()} confirmed</output>
     <div className="plot">
       <svg viewBox="0 0 800 152" preserveAspectRatio="none" aria-hidden="true">
@@ -186,6 +187,7 @@ function Progress(){
             aria-pressed={status(p,selected)===state} onClick={()=>void update(state)}>{state==='known'?'Known':'Learning'}</button>)}
           <h3>Check history</h3>
           {!current.checks&&<p>No checks yet.</p>}
+          {!!p.baseline?.checks[selected]&&<p>{p.baseline.checks[selected]} checks before history was cleared</p>}
           {Object.keys(p.history).sort().reverse().filter(d=>p.history[d].checks[selected]).map(d=>
             <header key={d}><time>{d}</time><span>{p.history[d].checks[selected]}</span></header>)}
           <p><small>CC-CEDICT · CC BY-SA 4.0</small></p>

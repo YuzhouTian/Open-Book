@@ -539,6 +539,7 @@ if(!window.openBookTrial){
     return setMode(mode)
   }
   chrome.runtime.onMessage.addListener(msg=>{
+    if(msg.type==='stopReading')window.openBookTrial?.('Off')
     if(msg.type==='activationChanged')void sync()
   })
   void sync()

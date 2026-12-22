@@ -54,8 +54,8 @@ export function GeneralSettings(){
       </select></label></fieldset>
       <a href="setup.html" target="_blank" rel="noopener">Retake assessment</a><a href="progress.html?settings">Reading settings</a>
     </section>
-    <section><h2>Local data</h2><p>Save a copy of your profile or preview a replacement before importing.</p>
-      <a href="backup.html">Export or import a backup</a></section>
+    <section><h2>Local data</h2><p>Save a copy, restore a backup or manage monthly reminders.</p>
+      <a href="backup.html">Export or import a backup</a><a href="backup.html#reset">Clear history or reset</a></section>
     </>}
   </main>
 }

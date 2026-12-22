@@ -1,4 +1,4 @@
-# Open Book 0.4.7 · Chrome reading trial
+# Open Book 0.4.8 · Chrome reading trial
 
 The [original project brief](PLANNING.md), [technical design](docs/technical-design.md), [roadmap](docs/development-roadmap.md), [UX specification](docs/ux-design.md) and [acceptance checklist](docs/acceptance-checklist.md) preserve the planning history. This README describes the current Chrome build.
 
@@ -6,7 +6,25 @@ For a fresh checkout, follow [Development](#development) to build the extension 
 
 Use the **dist** folder in this Desktop project. If you already loaded it, open `chrome://extensions`, reload Open Book, then refresh the page you want to read. For a new profile, enable Developer mode and use Load unpacked → dist. Keep the folder in place. Use a separate Chrome profile for each reader.
 
-## New in 0.4.7 · Dedicated setup
+## New in 0.4.8 · Data management
+
+Open **General settings → Clear history or reset**, or **Backup & restore** in the sidebar. Each reset asks for confirmation, offers a download first and clears Undo. Check the downloaded file before continuing. Site names and rules are optional, even for a full reset. A change to progress during confirmation cancels the reset.
+
+| Action | What changes | What stays |
+| --- | --- | --- |
+| Clear history | Removes daily checks and lookup counts. The chart restarts today from your confirmed total. | Recognition, lifetime checks, partial progress toward restoring hints, corrections and preferences |
+| Reset learning | Removes reading decisions, assessment answers, counters and history. Returns to Starter. | Script, assistance, Pinyin appearance, pronunciation corrections, theme, activation, site rules and reminders |
+| Reset everything | Stops open readers and clears learning, corrections and site rules, including exclusions and private reading. Returns to default settings and switches reminders off. | Chrome website grants, downloaded files and the first-install flag |
+
+**Monthly reminders** are off by default. Enable them under **Save this profile**. After a calendar month, the toolbar popup offers a backup if your profile has changed since the last recorded export. Dismiss it for one month or turn reminders off. Starting a download resets the reminder for that revision. The extension cannot verify whether you kept the file. Reminders stay on this device.
+
+**Compatibility.** Older version 1 JSON files still load. After clearing history, backups include the restart date and undated counts for each previously checked reading. Restore these files with v0.4.8 or later. Backups omit the reminder schedule, browser permissions, theme, activation policy and tab pauses.
+
+**Quick trial.** In a disposable Chrome profile, check an estimated reading twice, clear history, then check it again. The third check should restore the hint and the chart should begin today. Cancel each reset first. Download a backup, confirm the desired reset and restore the file to compare your counts.
+
+**v0.4.8 trial evidence.** Disposable Chromium profiles covered all three confirmations and cancellations, stale revisions, export before reset, private sites, tab pauses, legacy imports, restart and recovery from an aborted IndexedDB replacement. Calendar tests covered month ends and leap years. Run `node tests/mvp.mjs --data` after building to repeat these checks. Power loss, storage exhaustion, personal profiles and Firefox remain untested.
+
+## Dedicated setup
 
 A new installation opens setup in a browser tab. Updates and restarts leave it closed. To return, choose **Take initial assessment** or **Retake assessment** in the toolbar popup, or **Retake assessment** in General settings. Setup leaves activation and Pinyin appearance alone.
 
