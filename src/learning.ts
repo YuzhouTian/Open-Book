@@ -13,7 +13,7 @@ function validCorrection(word:string,choices:Corrections[string]){
   return validExpression(word)&&Array.isArray(choices)&&choices.length===chars.length&&choices.some(Boolean)&&
     chars.every((ch,i)=>choices[i]===null||(typeof choices[i]==='string'&&validKey(ch+' '+choices[i])))
 }
-export type Rule={activation:'manual'|Mode,private:boolean}
+export type Rule={activation:'manual'|Mode,private:boolean,lastMode?:Exclude<Mode,'Off'>}
 export type Sites=Record<string,Rule>
 export type Snapshot={version:1,date:string,profile:Profile,sites?:Sites}
 type Previous={key:string,state?:State,partial:number}
@@ -198,7 +198,8 @@ function mapRecord(obj:unknown){
 function count(n:number){requireValue(Number.isSafeInteger(n)&&n>=0)}
 function validDate(s:string){requireValue(typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s)}
 export function validateSite(site:string,rule:Rule){
-  fields(rule,['private','activation'])
+  fields(rule,['private','activation','lastMode'])
+  requireValue(rule.lastMode===undefined||modes.some(m=>m!=='Off'&&m===rule.lastMode))
   requireValue(site&&site===originFor(site)&&typeof rule.private==='boolean'&&['manual',...modes].includes(rule.activation))
 }
 export function validate(data:unknown):Snapshot{

@@ -1,3 +1,4 @@
+import {preferred,policy,scope,type Policy} from './sites'
 import {defaults,sizes} from './appearance'
 import {createRoot} from 'react-dom/client'
 import {Practice} from './PracticePanel'
@@ -7,7 +8,7 @@ import type {Entry,createLexicon} from './lexicon'
 type Results=ReturnType<ReturnType<typeof createLexicon>['search']>
 import {request,type View} from './client'
 import {change,initial,modes,totals,type Rule} from './learning'
-import {assess,questions,levels,assistanceLevels,coverage,type Script} from './vocabulary'
+import {assess,questions,levels,assistanceLevels,type Script} from './vocabulary'
 const options={'Adaptive':'Hints as needed','Full Pinyin':'Show every reading','Hover only':'Point to reveal','Off':'Pause this tab'}
 function Sense({entry}:{entry:Entry}){
   const senses=entry.senses.length?entry.senses:entry.notes
@@ -84,45 +85,47 @@ function Assessment({view,close}:{view:View,close:()=>Promise<void>}){
   </main>
 }
 function Popup(){
-  const [enabled,setEnabled]=useState(false)
-  const [setup,setSetup]=useState<'assessment'|'practice'>()
+  const [setup,setSetup]=useState<'assessment'|'practice'|undefined>(location.search==='?assessment'?'assessment':undefined)
   const [active,setActive]=useState<Mode>()
   const [busy,setBusy]=useState(true)
-  const [error,setError]=useState(false)
   const [word,setWord]=useState('')
   const [entries,setEntries]=useState<Results|null>()
-  const [page,setPage]=useState<{site:string,incognito?:boolean}>({site:''})
+  const [page,setPage]=useState<{tabId?:number,site:string,incognito?:boolean}>({site:''})
   const [view,setView]=useState<View>()
   const [warning,setWarning]=useState('')
+  const [granted,setGranted]=useState(false)
+  const [setting,setSetting]=useState<Policy>('Remember by site')
   async function refresh(){
     const p=await activePage()
     setPage(p)
+    setSetting(policy(await chrome.storage.local.get(['activation','enabled'])))
+    setGranted(!!p.site&&await chrome.permissions.contains({origins:[scope(p.site).pattern]}))
     setView(await request<View>('profile',p))
+    setActive(p.site&&p.tabId?await selectMode(p.tabId,p.site).catch(()=>'Off' as const):'Off')
   }
   async function update(type:string,params:object={}){
     try{await request(type,{...page,...params});setWarning('');await refresh()}
     catch{setWarning('Could not save. Try again.')}
   }
-  function site(partial:Partial<Rule>){
-    if(view)void update('site',{rule:{...view.rule,...partial}})
-    if(partial.activation==='Off')void change('Off')
-  }
-  async function change(mode?:Mode){
-    setBusy(true)
-    try {setActive(await selectMode(mode));setError(false)}
-    catch {setError(true)}
-    finally {setBusy(false);await refresh()}
-  }
-  async function master(on?:boolean){
+  async function choose(mode:Mode,exclude=false){
+    if(!view||!page.tabId)return
     setBusy(true)
     try{
-      if(on!==undefined)await chrome.storage.local.set({enabled:on})
-      setEnabled(!!(await chrome.storage.local.get('enabled')).enabled)
+      if(mode!=='Off'&&!granted&&setting!=='Manual'){
+        const origins=[scope(page.site).pattern]
+        if(!await chrome.permissions.request({origins}))throw Error()
+      }
+      if(exclude||mode!=='Off'){
+        const rule:Rule={private:view.rule.private,activation:mode}
+        if(exclude)rule.lastMode=preferred(view.rule)
+        await request('site',{...page,rule,field:'activation'})
+      }
+      setActive(await selectMode(page.tabId,page.site,mode))
       setWarning('')
-      await change()
-    }catch{setWarning('Could not load or save the switch.');setBusy(false)}
+    }catch{setWarning('Cannot start here. Check site access and try again.')}
+    finally{await refresh();setBusy(false)}
   }
-  useEffect(()=>{void master()},[])
+  useEffect(()=>{void refresh().catch(()=>setWarning('Cannot load settings.')).finally(()=>setBusy(false))},[])
   useEffect(()=>{
     let current=true
     setEntries(undefined)
@@ -130,20 +133,23 @@ function Popup(){
       .then((list:Results|null)=>{if(current)setEntries(list)}).catch(()=>{if(current)setEntries(null)})
     return ()=>{current=false}
   },[word])
-  async function close(){setSetup(undefined);await refresh()}
+  async function close(){if(location.search==='?assessment'){location.replace("progress.html?general");return}setSetup(undefined);await refresh()}
   if(setup==='assessment'&&view)return <Assessment view={view} close={close}/>
   if(setup==='practice'&&view)return <Practice view={view} script={view.script??'Simplified'} close={close}/>
   const searching=!!word.trim()
   const appearance=view?.appearance??defaults
+  const enabled=!!view&&view.rule.activation!=='Off'&&(setting==='Manual'?active!=='Off':granted&&(setting==='Automatic'||view.rule.activation!=='manual'))
+  const host=page.site?new URL(scope(page.site).key).hostname:''
   return <main className={searching?'searching':''}><header><h1>Open Book</h1>
-    <button role="switch" aria-label="Open Book on all sites" aria-checked={enabled} disabled={busy}
-      onClick={()=>void master(!enabled)}>{enabled?'On':'Off'}</button></header>
-    {!searching&&<span>{enabled?'Adaptive starts automatically on Chinese pages.':'Turn on to read Chinese pages in Adaptive.'}</span>}
-
+    <a className="link" href="progress.html?general" target="_blank" rel="noopener">Settings</a></header>
+    {!searching&&<div className="row site"><div><b>{host||'Offline dictionary'}</b>
+      <span>{host?setting+(view?.rule.activation==='Off'?' · Excluded':''):'Open a website to use hints'}</span></div>
+      <button role="switch" aria-label="Enable on this site" aria-checked={enabled} disabled={!host||busy}
+        onClick={()=>view&&void choose(enabled?'Off':preferred(view.rule),enabled&&setting!=='Manual')}>{enabled?'On':'Off'}</button></div>}
     <input type="search" aria-label="Offline Chinese dictionary" value={word} placeholder="Look up a word or phrase" onKeyDown={e=>{if(e.key==="Enter"&&!e.nativeEvent.isComposing&&word.trim()&&page.site)void update("lookupCount")}} maxLength={60} onChange={e=>setWord(e.target.value)}/>
     <nav aria-label="Reading mode">
     {modes.map(m=>
-      <button key={m} disabled={!enabled||busy||(view?.rule.activation==='Off'&&m!=='Off')} aria-pressed={enabled&&m===active} onClick={()=>change(m)}>{m}<span>{options[m]}</span></button>)}
+      <button key={m} disabled={!host||busy||(!enabled&&m!=='Off')} aria-pressed={m===active} onClick={()=>void choose(m)}>{m}<span>{options[m]}</span></button>)}
     </nav>
     {view&&!searching&&<div className="controls">
       <div className="summary">
@@ -155,7 +161,6 @@ function Popup(){
           <select id="level" value={view.level} onChange={e=>void update('level',{level:e.target.value})}>
             {levels.map(l=><option key={l}>{l}</option>)}
           </select></div>
-        <div>{view.counts.known} confirmed + {view.counts.estimated} estimated at baseline</div>
         <div className="row"><label htmlFor="assistance">Adaptive assistance</label>
           <select id="assistance" value={view.assistance} onChange={e=>void update('assistance',{assistance:e.target.value})}>
             {assistanceLevels.map(name=><option key={name}>{name}</option>)}
@@ -164,28 +169,11 @@ function Popup(){
           <label>Pinyin size <select value={appearance.size} onChange={e=>void update('appearance',{previous:appearance,value:{...appearance,size:+e.target.value}})}>
             {sizes.map(n=><option key={n} value={n}>{n} px</option>)}
           </select></label></div>
-        <div aria-live="polite">{view.counts.active} active estimates · {view.counts.checks} checks</div>
-        <details><summary>How assistance works</summary>
-          <p>Each script has 4,000 readings ranked by subtitle frequency. {view.script?'Using '+view.script+'.':'Both scripts count until you take the assessment.'} These counts don’t measure total vocabulary.</p>
-          <p>Minimal adds two bands, Light adds one, Balanced uses your starting level, Extra removes one and Maximum turns estimates off.</p>
-          <p>{coverage(view.level,view.assistance)?'Adaptive estimates through '+levels[coverage(view.level,view.assistance)]+'.':'Estimates are off.'} Known stays hidden. Learning keeps its hints.</p>
-        </details>
         {view.undo&&<button className="link" onClick={()=>void update('undo')}>Undo last change · {view.undo}</button>}
       </div>
-      <p>Click Pinyin to switch between <b>Known</b> (Shift+K) and <b>Learning</b> (Shift+L). Hover above a character to reveal a hidden hint.</p>
-      {page.site&&<>
-        <label><input type="checkbox" checked={view.rule.private||!!page.incognito} disabled={page.incognito} onChange={e=>site({private:e.target.checked})}/>Private reading on {new URL(page.site).hostname}</label>
-        <p>{view.rule.private||page.incognito?'Only deliberate learning changes are saved.':'Adaptive and Hover only count checks. Enter counts a dictionary lookup.'}</p>
-        <div className="row"><label htmlFor="preferred">Site shortcut</label>
-          <select id="preferred" value={view.rule.activation} onChange={e=>site({activation:e.target.value as Rule['activation']})}>
-            <option value="manual">Default (Adaptive)</option>{modes.map(m=><option key={m} value={m}>{m==='Off'?'Keep off':m}</option>)}
-          </select>
-          {view.rule.activation==='Off'&&<small>EXCLUDED</small>}
-          {enabled&&view.rule.activation!=='Off'&&<button className="link" onClick={()=>change(view.rule.activation==='manual'?'Adaptive':view.rule.activation as Mode)}>Apply</button>}
-        </div>
-      </>}
+      {host&&<label><input type="checkbox" checked={view.rule.private||!!page.incognito} disabled={page.incognito||busy}
+        onChange={e=>void update('site',{field:'private',rule:{...view.rule,private:e.target.checked}})}/>Private reading · skip checks and lookups</label>}
       <div className="row"><a className="link" href="progress.html" target="_blank" rel="noopener">Progress</a><a className="link" href="progress.html?readings" target="_blank" rel="noopener">My readings</a><a className="link" href="progress.html?corrections" target="_blank" rel="noopener">Corrections</a></div>
-      <div className="row"><button className="link" onClick={()=>chrome.runtime.openOptionsPage()}>Backup &amp; restore</button><small>LOCAL · {chrome.runtime.getManifest().version}</small></div>
     </div>}
     <section aria-live="polite" key={word}>
       {entries?.[0]&&entries[0].source!=='exact'&&<div className="note">Showing parts in order. The first reading uses context.</div>}
@@ -206,7 +194,7 @@ function Popup(){
       {entries?.length===0&&'No exact match. Try a shorter word or character.'}
       {entries===null&&'Dictionary unavailable.'}
     </section>
-    <footer role="status">{warning||(error?'Page hints unavailable here. Dictionary works offline.':'On this device · CC-CEDICT (CC BY-SA 4.0)')}</footer></main>
+    <footer role="status">{warning||'On this device · CC-CEDICT (CC BY-SA 4.0)'}</footer></main>
 }
 createRoot(document.getElementById('root')!).render(<Popup/>)
 

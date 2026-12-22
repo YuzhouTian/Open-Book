@@ -494,6 +494,7 @@ function setMode(mode?:Mode){
     current='Off'
     if(mode!=='Off')dispose=start(mode)
     current=mode
+    void chrome.runtime.sendMessage({type:"indicator",mode}).catch(()=>{})
   }
   return current
 }
@@ -510,51 +511,35 @@ function containsChinese(root:Node){
 
 // Popup injection can precede document_idle or reach a tab open before installation.
 if(!window.openBookTrial){
-  let enabled:boolean|undefined
+  let paused=false
   let generation=0
-  let pending=Promise.resolve()
+  let target:Mode='Off'
   const detector=new MutationObserver(records=>{
     if(records.some(r=>r.type==='characterData'?containsChinese(r.target):
-      Array.from(r.addedNodes).some(containsChinese)))pending=activate()
+      Array.from(r.addedNodes).some(containsChinese))){
+      detector.disconnect()
+      setMode(target)
+    }
   })
-  async function activate(){
-    detector.disconnect()
+  async function sync(){
     const token=++generation
-    try{
-      const {rule}=await request<View>('profile')
-      if(token===generation)setMode(rule.activation==='manual'?'Adaptive':rule.activation)
-    }catch{/* Leave the page untouched if site preferences are unavailable. */}
+    const next=await chrome.runtime.sendMessage({type:'startup'}).catch(()=>'Off')
+    if(token!==generation)return
+    detector.disconnect()
+    target=paused?'Off':next
+    if(target==='Off'||document.body&&containsChinese(document.body))setMode(target)
+    else detector.observe(document,{childList:true,subtree:true,characterData:true})
   }
   window.openBookTrial=mode=>{
-    if(mode){generation++;detector.disconnect()}
+    if(mode){
+      generation++
+      paused=mode==='Off'
+      detector.disconnect()
+    }
     return setMode(mode)
   }
-  window.openBookSync=on=>{
-    if(enabled===on)return pending
-    enabled=on
-    generation++
-    detector.disconnect()
-    if(!on)setMode('Off')
-    else if(document.body&&containsChinese(document.body))return pending=activate()
-    else detector.observe(document,{childList:true,subtree:true,characterData:true})
-    return pending=Promise.resolve()
-  }
-  chrome.storage.local.onChanged.addListener(changes=>{
-    if(changes.enabled)void window.openBookSync?.(!!changes.enabled.newValue)
+  chrome.runtime.onMessage.addListener(msg=>{
+    if(msg.type==='activationChanged')void sync()
   })
-  void chrome.storage.local.get('enabled').then(result=>{
-    if(enabled===undefined)void window.openBookSync?.(!!result.enabled)
-  })
+  void sync()
 }
-
-
-
-
-
-
-
-
-
-
-
-

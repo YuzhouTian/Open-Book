@@ -1,7 +1,7 @@
 import {build} from 'esbuild'
 import {cp} from 'node:fs/promises'
 await cp('public','dist',{recursive:true})
-for(const name of ['react','react-dom','scheduler']){
+for(const name of ['tldts','tldts-core','react','react-dom','scheduler']){
   await cp('node_modules/'+name+'/LICENSE','dist/'+name+'-LICENSE.txt')
 }
 await build({entryPoints:['src/popup.tsx','src/reader.ts','src/worker.ts','src/backup.tsx','src/progress.tsx'],bundle:true,outdir:'dist', minify:true,legalComments:'eof'})

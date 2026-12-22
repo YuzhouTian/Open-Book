@@ -1,4 +1,4 @@
-# Open Book 0.4.5 · Chrome reading trial
+# Open Book 0.4.6 · Chrome reading trial
 
 The [original project brief](PLANNING.md), [technical design](docs/technical-design.md), [roadmap](docs/development-roadmap.md), [UX specification](docs/ux-design.md) and [acceptance checklist](docs/acceptance-checklist.md) preserve the planning history. This README describes the current Chrome build.
 
@@ -6,7 +6,22 @@ For a fresh checkout, follow [Development](#development) to build the extension 
 
 Use the **dist** folder in this Desktop project. If you already loaded it, open `chrome://extensions`, reload Open Book, then refresh the page you want to read. For a new profile, enable Developer mode and use Load unpacked → dist. Keep the folder in place. Use a separate Chrome profile for each reader.
 
-## New in 0.4.5 · Pinyin appearance
+## New in 0.4.6 · Settings and activation
+
+Open **Settings** in the toolbar popup. Choose **Browser**, **Light** or **Dark** for extension screens. The theme follows the browser by default and leaves article colours alone. General settings also links to the assessment and backup tools. Use **Reading settings** for Pinyin and assistance.
+
+- **Remember by site** is the default for new profiles. Turn on the switch next to a domain and allow Chrome access. Open Book remembers your last enabled mode across that domain and its subdomains. Public suffix data separates unrelated tenants on hosts such as github.io.
+- **Manual** starts only when you turn on the current page. It uses the toolbar gesture without asking for ongoing access.
+- **Automatic** asks for access to HTTP and HTTPS websites. It detects Chinese text locally, including text added after loading. Declining the prompt leaves the previous preference in place.
+- In Remember or Automatic, switching a site off excludes it until you enable it again. **Off** in the mode grid pauses only this document until reload or another mode selection. A green book indicates active hints. Grey means inactive.
+
+**Upgrade.** An explicitly saved master switch maps On to Automatic and Off to Manual. Check **Settings** for an access prompt if automatic reading no longer starts. Old exact site rules take precedence when present. Editing a rule saves the shared domain preference. Changing activation leaves browser grants in place. Review them in Chrome or remove broad access in Settings. Theme and activation stay in this browser. Optional site backups include the remembered modes, exclusions and private rules.
+
+**Quick trial.** Pick Hover only on a Chinese article, open a sibling subdomain and check the toolbar title. Pause one tab and change a reading in another. Then exclude the site and reopen it. In Manual, reload after enabling a page and check that hints wait for you.
+
+**v0.4.6 trial evidence.** The full Windows `npm test` suite passed, including themes, subdomains, separate grants, exclusions, tab pauses, private reading, restart and restore. The longer pronunciation sample still flags 個 in 下個月. Run `node tests/mvp.mjs --activation` after building to repeat the focused checks. Disposable Chromium profiles use fixture grants and a simulated denial of broad access. Check Chrome’s actual permission prompts, toolbar artwork and in-place upgrade on a personal trial profile before relying on the new behaviour. Firefox and both readers’ manual acceptance are outstanding.
+
+## Pinyin appearance
 
 Choose **Reading settings** in the popup or dashboard. Adjust inline Pinyin size (8–18 px), colour, opacity (20–100%) and position above or below the characters. The default is 10 px, automatic grey, 100% opacity, above. **Auto grey** uses a lighter grey alongside light page text. A custom colour stays fixed, so check its contrast on both backgrounds.
 
@@ -40,7 +55,7 @@ Open **My readings** from the popup or the Progress sidebar. The list contains r
 3. Click a character to see its offline definition and checks by date. **Known** hides that reading in Adaptive and **Learning** shows the hint. Other pronunciations and distinct script forms stay independent.
 4. To edit several readings, tick their boxes. The header checkbox selects only the rows currently listed. **Show more** adds 20 rows. Choose **Mark Known** or **Mark Learning**, review the character and pronunciation pairs, then apply or cancel. If another tab changes progress, review the updated list before trying again.
 
-**Undo** reverses the latest deliberate change, including an entire group and its previous partial checks. Lifetime checks stay intact. Search and review do not log activity. The backup format and permissions are unchanged.
+**Undo** reverses the latest deliberate change, including an entire group and its previous partial checks. Lifetime checks stay intact. Search and review do not log activity.
 
 To try it, select two estimates, mark them Learning and check that both hints appear in an open Adaptive article containing those readings. Undo once to restore both estimates.
 
@@ -48,7 +63,7 @@ To try it, select two estimates, mark them Learning and check that both hints ap
 
 ## Progress
 
-Open **Progress** beside **Backup & restore** in the popup. The dashboard works offline with existing profiles and backups. It uses the same permissions and local history as 0.4.1.
+Open **Progress** in the popup. The dashboard works offline with existing profiles and backups.
 
 - Expand **How you confirmed them** to separate assessment results from readings marked Known, including practice choices. Manual choices take priority. Additional estimates exclude both groups.
 - Point at the chart or focus it and use the arrow keys to inspect daily confirmed totals. Switch from 30 days to 7 days or all time. Each day shows the net result of assessment, manual choices and Undo. Today shows the latest saved total. Changing assistance only affects active estimates.
@@ -74,7 +89,7 @@ If another assistance level would match at least two more of your distinct readi
 
 ## First article
 
-1. Turn **Open Book** on in the toolbar popup. Open a Chinese article and Adaptive will start automatically. Starter is the default if you skip the assessment. Choose another rough level at any time.
+1. Open a Chinese article and turn on its site in the toolbar popup. Starter is the default if you skip the assessment. Choose another rough level at any time.
 2. Click a Pinyin syllable to toggle that character’s reading between Known and Learning. To bring back a hidden hint in Adaptive, hover where the hint would appear above or below the character and click the revealed syllable. You can also hover over a character or its Pinyin. On the word card, check the selected character, then click **Known** or **Learning**. You can also press **Shift+K** or **Shift+L** while pointing at the character or its Pinyin. A confirmation shows which reading was saved. In Adaptive, Known hides that reading and Learning keeps its hint. Full Pinyin keeps all hints visible and Hover only keeps them hidden until you point. Escape closes the card. The popup can undo the latest deliberate change, including the previous partial check count.
 3. **Full Pinyin** shows all available readings where spacing permits. **Hover only** leaves page spacing alone. **Off** removes the layer and spacing from this tab. Wikipedia paragraphs can rewrap beside infoboxes. Constrained areas use hover.
 4. Look up 银行, 行, or 我得去医院 in the popup. Press Enter to record a dictionary lookup count. The query itself is never stored.
@@ -94,17 +109,13 @@ Starting level sets the baseline for vocabulary estimates. Each script has 4,000
 
 The table shows maximum coverage before individual choices. Each character has one eligible pronunciation per script. For example, 行 xíng can be estimated while 行 háng in 银行 needs its own confirmation. Shared readings count once in the combined list and enter at the earlier of their two bands. Existing profiles can retake the assessment to test the expanded range. Manual choices stay in place.
 
-**Adaptive assistance** changes how many bands can hide hints. Minimal adds two bands, Light adds one, Balanced (default) uses the baseline, Extra removes one and Maximum disables all estimates. The range stops at either end of the table. Confirmed, learning and restored readings take priority and are excluded from estimates. The popup separates confirmed readings, additional baseline estimates and currently active estimates. Changing assistance preserves the baseline and partial checks. Older backups open with Balanced assistance.
+**Adaptive assistance** changes how many bands can hide hints. Minimal adds two bands, Light adds one, Balanced (default) uses the baseline, Extra removes one and Maximum disables all estimates. The range stops at either end of the table. Confirmed, learning and restored readings take priority and are excluded from estimates. Progress separates confirmed readings, additional baseline estimates and currently active estimates. Changing assistance preserves the baseline and partial checks. Older backups open with Balanced assistance.
 
 Distinct readings of a character have separate keys. The same reading shares progress across contexts, including predictable tone changes. Different character forms are independent.
 
 Adaptive hides known readings and eligible estimated readings. In Adaptive and Hover only, pointing at one character continuously for a second records one check until the pointer leaves. A brief dictionary reveal is insufficient. Three checks on an actively estimated reading bring its hint back. Confirmed readings stay known. Ambiguous candidates that disagree on pronunciation are excluded from automatic checks. Full Pinyin and Off never record checks.
 
 ## Site controls and privacy
-
-The master switch starts off. Chrome needs access to HTTP and HTTPS pages so Open Book can detect Chinese characters locally, including text added after loading. When enabled, Adaptive starts on matching pages. The switch is saved locally across browser restarts. Turning it off removes hints across tabs and leaves dictionary search available.
-
-**Site shortcut** overrides Adaptive for the exact scheme and hostname on future visits. Press Apply to use the choice immediately. **Keep off** excludes the site. The **Off** reading mode pauses just the current document until you reload or choose another mode.
 
 **Private reading** suppresses checks and lookup counts for that site. Explicit choices and their net changes still save. Reading settings and progress live in extension-owned IndexedDB. Site preferences are separate from activity history. Counts use local calendar dates. There is no account, analytics or remote dictionary service. Reinstalling, deleting the profile or moving the unpacked extension may lose access to local progress.
 

@@ -1,3 +1,4 @@
+import {GeneralSettings} from './GeneralSettings'
 import {ReadingSettings} from './ReadingSettings'
 import {CorrectionEditor} from './CorrectionEditor'
 import {filterReadings,filters,readings,type Filter} from './readings'
@@ -59,7 +60,8 @@ function Definition({reading}:{reading:string}){
 const library=new URLSearchParams(location.search).has('readings')
 const corrections=new URLSearchParams(location.search).has('corrections')
 const settings=new URLSearchParams(location.search).has('settings')
-const title=settings?'Reading settings':corrections?'Pronunciation corrections':library?'My readings':'Progress'
+const general=location.search==='?general'
+const title=general?'General settings':settings?'Reading settings':corrections?'Pronunciation corrections':library?'My readings':'Progress'
 document.title=title+' · Open Book'
 type Choice=Mark['state']
 
@@ -205,11 +207,12 @@ function Progress(){
 }
 createRoot(document.getElementById('root')!).render(<>
   <aside><strong>Open Book</strong><nav>
-    <a aria-current={!settings&&!library&&!corrections?'page':undefined} href="progress.html">Progress</a>
+    <a aria-current={!general&&!settings&&!library&&!corrections?'page':undefined} href="progress.html">Progress</a>
     <a aria-current={library?'page':undefined} href="progress.html?readings">My readings</a>
     <a aria-current={corrections?'page':undefined} href="progress.html?corrections">Corrections</a>
     <a aria-current={settings?'page':undefined} href="progress.html?settings">Reading settings</a>
+    <a aria-current={general?'page':undefined} href="progress.html?general">General settings</a>
     <a href="backup.html">Backup &amp; restore</a>
   </nav></aside>
-  {settings?<ReadingSettings/>:corrections?<CorrectionEditor/>:<Progress/>}
+  {general?<GeneralSettings/>:settings?<ReadingSettings/>:corrections?<CorrectionEditor/>:<Progress/>}
 </>)

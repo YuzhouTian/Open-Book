@@ -1,3 +1,4 @@
+import './activation'
 import {correctionsForReading} from './profile-service'
 import {validExpression,validKey} from './learning'
 import {createLexicon,type HintToken} from './lexicon'

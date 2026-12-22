@@ -10,7 +10,7 @@ const ext=path.resolve('results/test-extension')
 await cp('dist',ext,{recursive:true})
 // A test-only host grant replaces the toolbar gesture in headless Chrome.
 const manifest=JSON.parse(await readFile(ext+'/manifest.json','utf8'))
-manifest.host_permissions=['https://fixture.test/*']
+manifest.host_permissions=['*://*.fixture.test/*']
 
 await writeFile(ext+'/manifest.json',JSON.stringify(manifest))
 
@@ -84,6 +84,7 @@ try{
    return right>left && Math.abs((left+right+1-w)/2)<=2*d
  })
  const html=await p.locator('body').innerHTML()
+ await popup.reload()
  await popup.getByRole('switch').click()
  for(const name of ['Full Pinyin','Adaptive','Hover only']){
    await mode(name)

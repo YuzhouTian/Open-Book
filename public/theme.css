@@ -1,0 +1,15 @@
+.site{margin-top:8px;overflow-wrap:anywhere}
+.site button{flex:none}
+.controls>.row{margin:6px 0}
+.dark{color-scheme:dark}
+.dark body,.dark .assessment .row{background:#132320;color:#edf6ef}
+.dark :is(section,dialog,.paper,button,select,input[type=search]){background:#1d322e;color:#edf6ef;border-color:#48645e}
+.dark .searching section{background:transparent}
+.dark :is(article,.summary,.paper .row,.feedback,.actions,dialog div,.syllables label,tr[aria-selected=true],tbody tr:hover,a:hover,button:hover){background:#29443e}
+.dark :is(p,small,output,article,details,span,footer,em,.note,h2 small){color:#c2d9d2}
+.dark :is(a,.link,summary,article b,.saved small,.passage button span){color:#95e4cb}
+.dark :is(button.primary,[aria-current],button[aria-pressed=true],[role=switch][aria-checked=true]){background:#11695b;color:white}
+.dark [role=alert]{color:#ffb59b}
+.dark :is(td,th,footer,.saved,article){border-color:#4a635c}
+.dark .plot{background:linear-gradient(#405b55 1px,transparent 1px) 0 0/100% 50%}
+.dark .plot svg{filter:brightness(1.8)}
